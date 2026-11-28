@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توزيع تقديرات الموظفين</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="ترتيب الموظفين وتوزيع تقديرات الأداء حسب النسب وخطة كل إدارة – تعمل على جهازك دون رفع البيانات.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="توزيع تقديرات الموظفين">
+<meta property="og:description" content="ترتيب الموظفين وتوزيع تقديرات الأداء حسب النسب وخطة كل إدارة.">
+<meta property="og:image" content="https://abo-dana-saad.github.io/taqdeer/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e5a3d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="التقديرات">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f1;--card:#fff;--tx:#17271f;--mut:#5f7067;--bd:#e1e8e3;--pri:#0e5a3d;--pri2:#13805a;--gold:#b5862a;--goldbg:#fbf4e3;
+--th:#123a2b;--zebra:#f8faf8;--ok:#1b7a4c;--okbg:#e3f3e9;--ex:#b2352e;--exbg:#fbe8e6;--warn:#9a6b00;--warnbg:#fff4d6;
+--g0:#1b7a4c;--g1:#2b6cb0;--g2:#7a5a00;--g3:#b05a1a;--g4:#b2352e;
+--g0b:#e3f3e9;--g1b:#e6eef9;--g2b:#fbf4e3;--g3b:#fdeee2;--g4b:#fbe8e6;
+--sh:0 1px 2px rgba(16,40,28,.06),0 6px 20px rgba(16,40,28,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55;font-variant-numeric:tabular-nums;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit}
+.hero{background:linear-gradient(135deg,var(--th),var(--pri) 55%,var(--pri2));color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 54px;position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hin h1{margin:0;font-size:1.4rem}.hin p{margin:0;opacity:.85;font-size:.9rem}
+.hb{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill-b{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600;cursor:pointer}
+.pill-b[hidden]{display:none}
+main{max-width:1100px;margin:-38px auto 0;padding:0 12px 20px;position:relative}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:1rem;margin:0 0 10px;color:var(--pri);display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--gold)}
+.note{font-size:.85rem;color:var(--mut);margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--pri);color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn.gh{background:transparent;color:var(--pri);border:1px solid var(--bd)}
+.btn.dn{background:var(--ex)}
+.btn:disabled{opacity:.5;cursor:default}
+.ib{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;min-width:36px;height:36px;cursor:pointer;font-size:1rem;display:inline-grid;place-items:center}
+.ib:disabled{opacity:.35}
+input[type=text],input[type=number],input:not([type]),select{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:#fff;color:var(--tx);min-height:40px;width:100%}
+input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--gold) 45%,transparent);border-color:var(--gold)}
+.grid{display:grid;gap:10px}.g2{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+label.f{display:grid;gap:4px;font-size:.82rem;color:var(--mut)}
+.empty{text-align:center;padding:40px 14px}
+.empty h2{justify-content:center}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mut);font-weight:600;font-size:.8rem;padding:6px 2px;border-radius:10px;cursor:pointer;display:grid;justify-items:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,transparent)}
+@media(min-width:900px){body{padding-bottom:0}nav.tabs{position:sticky;top:8px;bottom:auto;max-width:1076px;margin:-38px auto 14px;border-radius:14px;border:1px solid var(--bd);box-shadow:var(--sh)}nav.tabs+main{margin-top:0}.toast{bottom:24px}}
+.page[hidden]{display:none}
+.chip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.c0{background:var(--g0b);color:var(--g0)}.c1{background:var(--g1b);color:var(--g1)}.c2{background:var(--g2b);color:var(--g2)}.c3{background:var(--g3b);color:var(--g3)}.c4{background:var(--g4b);color:var(--g4)}.cx{background:var(--exbg);color:var(--ex)}.cn{background:var(--zebra);color:var(--mut)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.kp div{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;background:var(--zebra)}
+.kp b{display:block;font-size:1.35rem}.kp small{color:var(--mut)}
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.band{margin:14px 0 6px;display:flex;align-items:center;gap:8px;font-weight:700}
+.band small{color:var(--mut);font-weight:500}
+.it{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:8px;margin-bottom:6px;background:var(--card)}
+.it.err{border-color:var(--ex);background:color-mix(in srgb,var(--exbg) 50%,#fff)}
+.it.wrn{border-color:#e7c46a}
+.it.hl{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,transparent)}
+.pos{width:42px;text-align:center;font-weight:800;color:var(--pri);font-size:1.05rem;cursor:grab;user-select:none;touch-action:none}
+.pos small{display:block;font-size:.62rem;color:var(--mut);font-weight:600}
+.nm{min-width:0}.nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{color:var(--mut);font-size:.78rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm .msg{color:var(--ex);font-size:.76rem;white-space:normal}.nm .msg.w{color:var(--warn)}
+.act{display:flex;gap:4px;align-items:center}
+.sc{width:68px!important;min-height:36px!important;padding:4px 6px!important;text-align:center;font-weight:700}
+.dragging{opacity:.5}
+.drop-before{box-shadow:inset 0 3px 0 var(--gold)}
+.tw{overflow:auto;border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{background:var(--th);color:#fff;padding:8px 6px;font-size:.82rem;font-weight:600;white-space:nowrap;position:sticky;top:0}
+td{border-bottom:1px solid var(--bd);padding:6px;text-align:center;font-size:.9rem}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+td.l{text-align:start}
+td .pl{width:56px;min-height:32px;padding:2px 4px;text-align:center;font-weight:700}
+td .pl.man{background:var(--warnbg);border-color:#e7c46a}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--ex);font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:#17271f;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-weight:600;max-width:90vw;box-shadow:var(--sh);transition:opacity .3s}
+.toast[hidden]{display:none}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.dlg.on{display:flex}.dlg .card{width:min(460px,100%);max-height:90vh;overflow:auto;margin:0}
+.tag{font-size:.75rem;color:var(--mut)}
+.lst{display:grid;gap:6px}
+.lst .r{display:grid;grid-template-columns:1fr auto;gap:6px}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:var(--zebra)}
+.drop:hover{border-color:var(--gold)}
+.sum5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sum5 div{border-radius:12px;padding:8px 6px;text-align:center}
+.sum5 b{display:block;font-size:1.2rem}.sum5 small{font-size:.72rem;display:block}
+@media(max-width:640px){.sum5{gap:4px}.sum5 div{padding:6px 2px}.sum5 b{font-size:1.05rem}.sum5 small{font-size:.66rem}.hin h1{font-size:1.15rem}.it{grid-template-columns:auto 1fr}.it .act{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}.it .act .chip{margin-inline-end:auto;order:-1}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hin">
+  <div><h1>توزيع تقديرات الموظفين</h1><p id="sub">البيانات محفوظة في هذا الجهاز فقط</p></div>
+  <div class="hb"><button class="pill-b" id="inst" hidden>تثبيت التطبيق على الجوال</button><button class="pill-b" id="shr">مشاركة</button></div>
+</div></header>
+
+<nav class="tabs" id="tabs">
+  <button data-p="rank" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>الترتيب</button>
+  <button data-p="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>اللوحة</button>
+  <button data-p="emps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11a3 3 0 1 0-1-5.8M21.5 20a5.5 5.5 0 0 0-4-5.3"/></svg>الموظفون</button>
+  <button data-p="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>القوائم</button>
+  <button data-p="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3"/></svg>الإكسل</button>
+</nav>
+
+<main>
+<div id="nodata" class="card empty" hidden>
+  <h2>ابدأ باستيراد ملف الإكسل</h2>
+  <p class="note">اختر ملف التقديرات (xlsx). تُقرأ الأسماء والإدارات والترتيب والدرجات والنسب، وتُحفظ في هذا الجهاز فقط. أرقام الهوية لا تُقرأ ولا تُحفظ.</p>
+  <label class="drop"><input type="file" accept=".xlsx" hidden class="impf"><b>اختيار ملف الإكسل</b><br><span class="note">أو اسحبه هنا</span></label>
+</div>
+
+<section class="page" id="p-rank" hidden>
+  <div class="card">
+    <div class="sum5" id="sum5"></div>
+    <p class="note" id="rstat"></p>
+  </div>
+  <div class="card">
+    <div class="flt">
+      <input id="fq" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم">
+      <select id="fg" aria-label="التقدير"></select>
+      <select id="fd" aria-label="الإدارة"></select>
+      <select id="fs" aria-label="القسم"></select>
+      <select id="fm" aria-label="المدير المقيّم"></select>
+    </div>
+    <p class="note">اسحب الرقم أو استخدم ⬆⬇ لتغيير الترتيب. مكان الموظف يحدد تقديره. اكتب الدرجة في الخانة.</p>
+    <div id="rlist"></div>
+  </div>
+  <div class="card" id="unr"></div>
+</section>
+
+<section class="page" id="p-dash" hidden>
+  <div class="card">
+    <h2>نسب التقديرات</h2>
+    <div class="tw"><table><thead><tr><th>التقدير</th><th>النسبة %</th><th>عدد الخانات</th><th>خاناته في الترتيب</th></tr></thead><tbody id="pctb"></tbody></table></div>
+    <p class="note" id="pctn"></p>
+  </div>
+  <div class="card">
+    <h2>الإدارات: الخطة والفعلي</h2>
+    <p class="note">الخانات الصفراء معدّلة يدويًا. امسح الرقم ليرجع تلقائيًا. «مرضي» و«غير مرضي» خطتهما = الفعلي.</p>
+    <div class="tw"><table><thead><tr><th>الإدارة</th><th>الموظفون</th><th>ممتاز<br><small>خطة / فعلي</small></th><th>جيد جدا<br><small>خطة / فعلي</small></th><th>جيد<br><small>خطة / فعلي</small></th><th>مرضي</th><th>غير مرضي</th><th>التحقق</th><th>لم يُقيَّموا</th></tr></thead><tbody id="dtb"></tbody></table></div>
+    <p class="note" id="dchk"></p>
+  </div>
+  <div class="card">
+    <h2>الفعلي حسب المدير المقيّم</h2>
+    <div class="tw"><table><thead><tr><th>المدير المقيّم</th><th>العدد</th><th>ممتاز</th><th>جيد جدا</th><th>جيد</th><th>مرضي</th><th>غير مرضي</th></tr></thead><tbody id="mtb"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="p-emps" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">قائمة الموظفين</h2><button class="btn" id="eadd">+ إضافة موظف</button></div>
+    <div class="flt" style="margin-top:10px"><input id="eq" placeholder="ابحث بالاسم"><select id="ed"></select><select id="est"><option value="">كل الحالات</option><option value="1">لم يُقيَّموا</option><option value="0">مُقيَّمون</option></select></div>
+    <p class="note" id="enote"></p>
+    <div class="tw"><table><thead><tr><th>م</th><th>الاسم</th><th>نوع الوظيفة</th><th>الإدارة</th><th>القسم</th><th>المدير المقيّم</th><th>الترتيب</th><th>التقدير</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="p-lists" hidden>
+  <div class="card"><h2>الإدارات</h2><p class="note">7 إدارات ثابتة كما في الإكسل، تقدر تعدّل أسماءها.</p><div class="lst" id="ldep"></div></div>
+  <div class="card"><h2>أقسام كل إدارة</h2><select id="lsd"></select><div class="lst" id="lsec" style="margin-top:8px"></div><button class="btn gh" id="lsecadd" style="margin-top:8px">+ قسم</button><p class="note">حتى 12 قسمًا لكل إدارة.</p></div>
+  <div class="card"><h2>المديرون المقيِّمون</h2><div class="lst" id="lman"></div><button class="btn gh" id="lmanadd" style="margin-top:8px">+ مدير</button><p class="note">حتى 10 مديرين.</p></div>
+  <div class="card"><h2>أنواع الوظائف</h2><div class="lst" id="ltyp"></div><button class="btn gh" id="ltypadd" style="margin-top:8px">+ نوع</button></div>
+  <div class="card"><h2>درجات التقديرات</h2><div class="tw"><table><thead><tr><th>التقدير</th><th>من درجة</th><th>إلى درجة</th></tr></thead><tbody id="lrng"></tbody></table></div></div>
+</section>
+
+<section class="page" id="p-file" hidden>
+  <div class="card">
+    <h2>استيراد من الإكسل</h2>
+    <p class="note">إذا عدّلت في ملف الإكسل، استورده هنا لتتحدث بيانات التطبيق. يحل محل بيانات التطبيق الحالية في هذا الجهاز.</p>
+    <label class="btn gh" style="display:inline-flex;align-items:center"><input type="file" accept=".xlsx" hidden class="impf">استيراد ملف الإكسل</label>
+    <p class="note" id="finfo"></p>
+  </div>
+  <div class="card">
+    <h2>تحديث ملف الإكسل من التطبيق</h2>
+    <p class="note">اختر نفس ملف الإكسل (آخر نسخة عندك)، ويُنزَّل نسخة محدّثة بتعديلات التطبيق: الموظفون والترتيب والدرجات والنسب والخطط والقوائم. أرقام الهوية والمعادلات والحماية تبقى كما هي في الملف.</p>
+    <label class="btn" style="display:inline-flex;align-items:center"><input type="file" accept=".xlsx" hidden id="expf">اختيار الملف وتنزيل النسخة المحدّثة</label>
+  </div>
+  <div class="card">
+    <h2>مسح بيانات التطبيق</h2>
+    <p class="note">يمسح كل البيانات من هذا الجهاز. ملف الإكسل لا يتأثر.</p>
+    <button class="btn dn" id="wipe">مسح البيانات من هذا الجهاز</button>
+  </div>
+</section>
+</main>
+
+<div class="dlg" id="edlg" role="dialog" aria-modal="true" aria-labelledby="edt"><div class="card">
+  <h2 id="edt">موظف</h2>
+  <div class="grid">
+    <label class="f">الاسم<input id="en" maxlength="80"></label>
+    <label class="f">نوع الوظيفة<select id="et"></select></label>
+    <label class="f">الإدارة<select id="edp"></select></label>
+    <label class="f">القسم<select id="es"></select></label>
+    <label class="f">المدير المقيّم<select id="em"></select></label>
+  </div>
+  <p class="note bad" id="emsg"></p>
+  <div class="row" style="margin-top:10px"><button class="btn" id="esave">حفظ</button><button class="btn gh" id="ecancel">إلغاء</button><button class="btn dn" id="edel" style="margin-inline-start:auto">حذف</button></div>
+</div></div>
+
+<div class="dlg" id="mdlg" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="card">
+  <h2 id="mdt">نقل إلى خانة</h2>
+  <p class="note" id="mdn"></p>
+  <input id="mpos" type="number" inputmode="numeric" min="1">
+  <div class="row" style="margin-top:10px"><button class="btn" id="mok">نقل</button><button class="btn gh" id="mcancel">إلغاء</button><button class="btn dn" id="mrem" style="margin-inline-start:auto">إخراج من الترتيب</button></div>
+</div></div>
+
+<div class="dlg" id="idlg" role="dialog" aria-modal="true" aria-labelledby="ittl"><div class="card">
+  <h2 id="ittl">تثبيت التطبيق</h2><ol id="isteps" class="note"></ol><button class="btn" id="ix" style="width:100%">تم</button>
+</div></div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GR=['ممتاز','جيد جدا','جيد','مرضي','غير مرضي'];
+const KEY='taqdeer-v1',MAXE=200,MAXR=200,NDEP=7,MAXSEC=12,MAXMAN=10,MAXTYP=12;
+let S=null;
+const toast=(t,ms=2600)=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذّر الحفظ في الجهاز')}};
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
+const r2=x=>Math.round(x*100)/100;
+
+/* ---------- calculations (mirror the workbook) ---------- */
+function slots(){
+  const N=S.emps.length,p=S.pct,raw=p.map(x=>+(N*x).toFixed(6)),fl=raw.map(Math.floor),rem=raw.map((x,i)=>x-fl[i]-(i+1)*1e-6);
+  const left=N-fl.reduce((a,b)=>a+b,0);
+  const cnt=fl.map((f,i)=>N<=0?0:f+((1+rem.filter(r=>r>rem[i]).length)<=left?1:0));
+  const cum=[];cnt.reduce((a,b,i)=>(cum[i]=a+b),0);return{cnt,cum,N};
+}
+const gradeAt=(pos,cum)=>{if(pos>cum[4])return -1;let g=0;while(pos>cum[g])g++;return g};
+const rngOf=g=>({from:S.ranges.from[g],to:g===0?S.ranges.max:r2(S.ranges.from[g-1]-0.01)});
+function compute(){
+  const sl=slots(),cum=sl.cum,byName=new Map();S.emps.forEach((e,i)=>byName.set(e.n,i));
+  const cnt=new Map();S.rank.forEach(r=>cnt.set(r.n,(cnt.get(r.n)||0)+1));
+  const C=S.depts.map(d=>S.emps.filter(e=>e.d===d).length),total=C.reduce((a,b)=>a+b,0);
+  // Sainte-Laguë auto plan (same tie-breaks as the sheet)
+  const q=[];C.forEach((c,i)=>{for(let k=1;k<=c;k++)q.push({i,v:c/(2*k-1)-(i+1)*1e-9-k*1e-12})});q.sort((a,b)=>b.v-a.v);
+  const topN=t=>{const r=Array(NDEP).fill(0);if(t<=0||total<=0)return r;const th=q[Math.min(t,total)-1]?.v;q.forEach(x=>{if(x.v>=th)r[x.i]++});return r};
+  const Y=topN(cum[0]),Z=topN(cum[1]);
+  const act=S.depts.map(()=>[0,0,0,0,0]);
+  const rows=S.rank.map((r,idx)=>{const pos=idx+1,g=gradeAt(pos,cum),ei=byName.get(r.n),e=ei==null?null:S.emps[ei];
+    const di=e?S.depts.indexOf(e.d):-1;if(g>=0&&di>=0)act[di][g]++;return{pos,g,e,di,n:r.n,sc:r.s}});
+  const plan=S.depts.map((d,i)=>{const m=S.plan[i]||[null,null,null];const p0=m[0]??Y[i],p1=m[1]??(Z[i]-Y[i]),p3=act[i][3],p4=act[i][4];
+    const p2=m[2]??(C[i]-p0-p1-p3-p4);return{p:[p0,p1,p2,p3,p4],auto:[Y[i],Z[i]-Y[i],C[i]-p0-p1-p3-p4],man:[m[0]!=null,m[1]!=null,m[2]!=null]}});
+  // running counts for plan-exceed warnings
+  const run=S.depts.map(()=>[0,0,0,0,0]);
+  rows.forEach(x=>{x.msg=[];x.warn=[];
+    if(!x.e)x.msg.push('غير موجود في قائمة الموظفين');
+    if((cnt.get(x.n)||0)>1)x.msg.push('مكرر في الترتيب');
+    if(x.g<0)x.msg.push('خارج عدد الخانات');
+    if(x.g>=0&&x.sc!==''&&x.sc!=null){const R=rngOf(x.g);if(x.sc<R.from||x.sc>R.to)x.msg.push(`الدرجة ${(+x.sc).toFixed(2)} لا تناسب ${GR[x.g]} (من ${R.from.toFixed(2)} إلى ${R.to.toFixed(2)})`)}
+    if(x.g>=0&&x.di>=0){run[x.di][x.g]++;const pl=plan[x.di].p[x.g];if(run[x.di][x.g]>pl)x.warn.push(`تجاوز خطة ${S.depts[x.di]} في ${GR[x.g]} (${run[x.di][x.g]} من ${pl})`)}
+    x.final=x.msg.length?'خطأ':((x.sc===''||x.sc==null)?'':GR[x.g]);
+  });
+  const posOf=new Map();rows.forEach(x=>{if(!posOf.has(x.n))posOf.set(x.n,x)});
+  const est=S.emps.map(e=>{const x=posOf.get(e.n);let st='';if(!x)st='غير مُدرج في الترتيب';else if(x.g<0)st='خارج عدد الخانات';else if(x.sc===''||x.sc==null)st='بلا درجة';return{x,st}});
+  return{sl,rows,plan,act,C,total,est,Y,Z};
+}
+
+/* ---------- rendering ---------- */
+let R=null,PAGE='rank',HL=null;
+function opts(sel,arr,all,cur){sel.innerHTML=(all?`<option value="">${all}</option>`:'')+arr.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');if(cur!=null&&!arr.includes(cur)&&!all)sel.value=arr[0]||''}
+function render(){
+  const has=!!S;$('nodata').hidden=has;document.querySelectorAll('.page').forEach(p=>p.hidden=!has||p.id!=='p-'+PAGE);
+  $('tabs').style.display=has?'':'none';if(!has)return;
+  R=compute();$('sub').textContent=`${S.emps.length} موظف · ${S.rank.length} في الترتيب · محفوظ في هذا الجهاز`;
+  ({rank:drawRank,dash:drawDash,emps:drawEmps,lists:drawLists,file:drawFile})[PAGE]();
+}
+function fillFilters(){
+  const g=$('fg').value,d=$('fd').value,s=$('fs').value,m=$('fm').value;
+  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="x"${g==='x'?' selected':''}>فيها خطأ أو تنبيه</option>`;
+  opts($('fd'),S.depts,'كل الإدارات',d);const secs=d?(S.sections[S.depts.indexOf(d)]||[]):[...new Set(S.sections.flat())];opts($('fs'),secs,'كل الأقسام',s);opts($('fm'),S.managers,'كل المديرين',m);
+}
+function drawRank(){
+  fillFilters();const{sl,rows}=R,cum=sl.cum;
+  $('sum5').innerHTML=GR.map((g,i)=>{const from=i?cum[i-1]+1:1;return`<div class="c${i}"><b>${sl.cnt[i]}</b><small>${g}</small><small>${sl.cnt[i]?from+' – '+cum[i]:'لا خانات'}</small></div>`}).join('');
+  const err=rows.filter(x=>x.msg.length).length,wr=rows.filter(x=>x.warn.length).length,un=R.est.filter(x=>x.st).length;
+  $('rstat').innerHTML=`المُقيَّمون: <b>${S.emps.length-un}</b> من ${S.emps.length} · لم يُقيَّموا: <b class="${un?'bad':'ok'}">${un}</b> · أخطاء: <b class="${err?'bad':'ok'}">${err}</b> · تجاوز خطة: <b class="${wr?'bad':'ok'}">${wr}</b>`;
+  const q=norm($('fq').value),fg=$('fg').value,fd=$('fd').value,fs=$('fs').value,fm=$('fm').value;
+  const filt=!!(q||fg||fd||fs||fm);
+  const vis=rows.filter(x=>(!q||x.n.includes(q))&&(!fg||(fg==='x'?(x.msg.length||x.warn.length):String(x.g)===fg))&&(!fd||x.e?.d===fd)&&(!fs||x.e?.s===fs)&&(!fm||x.e?.m===fm));
+  let h='',lastG=null;
+  vis.forEach(x=>{
+    if(!filt&&x.g!==lastG){lastG=x.g;const R0=x.g>=0?rngOf(x.g):null;h+=`<div class="band"><span class="chip ${x.g>=0?'c'+x.g:'cx'}">${x.g>=0?GR[x.g]:'خارج الخانات'}</span>${R0?`<small>الدرجة من ${R0.from.toFixed(2)} إلى ${R0.to.toFixed(2)}</small>`:''}</div>`}
+    const e=x.e,cls=x.msg.length?'err':(x.warn.length?'wrn':'');
+    h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
+      <div class="pos" data-drag="${x.pos-1}" title="اسحب لتغيير الترتيب">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
+      <div class="nm"><b>${esc(x.n)}</b><small>${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}</div>
+      <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${S.ranges.max}" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
+      <span class="chip ${x.final==='خطأ'?'cx':x.final?'c'+x.g:'cn'}">${x.final||'—'}</span>
+      <button class="ib" data-up="${x.pos-1}" ${x.pos===1?'disabled':''} aria-label="أعلى">⬆</button><button class="ib" data-dn="${x.pos-1}" ${x.pos===rows.length?'disabled':''} aria-label="أسفل">⬇</button><button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
+  $('rlist').innerHTML=h||'<p class="note">لا نتائج.</p>';
+  const un2=S.emps.filter((e,i)=>R.est[i].st==='غير مُدرج في الترتيب');
+  $('unr').innerHTML=`<h2>غير مُدرجين في الترتيب (${un2.length})</h2>`+(un2.length?`<p class="note">أضفهم لنهاية الترتيب ثم انقلهم لمكانهم.</p>`+un2.map(e=>`<div class="it"><div class="pos">+</div><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.m].filter(Boolean).join(' · '))}</small></div><div class="act"><button class="btn gh" data-add="${esc(e.n)}">إضافة للترتيب</button></div></div>`).join('')+(un2.length>1?`<button class="btn" id="addall" style="margin-top:6px">إضافة الكل</button>`:''):'<p class="note ok">✓ جميع الموظفين في الترتيب.</p>');
+  if(HL){const el=document.querySelector(`.it[data-i="${HL-1}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});HL=null}
+}
+function moveTo(from,to){to=Math.max(0,Math.min(S.rank.length-1,to));if(from===to)return;const [it]=S.rank.splice(from,1);S.rank.splice(to,0,it);HL=to+1;save();render()}
+$('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.up)moveTo(+b.dataset.up,+b.dataset.up-1);else if(b.dataset.dn)moveTo(+b.dataset.dn,+b.dataset.dn+1);
+  else if(b.dataset.mv){const i=+b.dataset.mv;MV=i;$('mdn').textContent=`${S.rank[i].n} — الخانة الحالية ${i+1} من ${S.rank.length}`;$('mpos').value=i+1;$('mpos').max=S.rank.length;$('mdlg').classList.add('on');setTimeout(()=>$('mpos').select(),50)}});
+$('rlist').addEventListener('change',e=>{const i=e.target.dataset.sc;if(i==null)return;const v=e.target.value.trim();
+  if(v===''){S.rank[+i].s=''}else{const n=r2(+v);if(!(n>=0&&n<=S.ranges.max)){toast(`الدرجة بين 0 و ${S.ranges.max}`);e.target.value=S.rank[+i].s??'';return}S.rank[+i].s=n}
+  save();const y=window.scrollY;render();window.scrollTo(0,y);
+  const nx=document.querySelector(`[data-sc="${+i+1}"]`);if(nx&&e.target===document.activeElement)nx.focus()});
+let MV=null;
+$('mok').addEventListener('click',()=>{const p=parseInt($('mpos').value,10);if(!(p>=1&&p<=S.rank.length)){toast('رقم خانة غير صحيح');return}$('mdlg').classList.remove('on');moveTo(MV,p-1)});
+$('mcancel').addEventListener('click',()=>$('mdlg').classList.remove('on'));
+$('mrem').addEventListener('click',()=>{const b=$('mrem');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الإخراج';return}delete b.dataset.sure;b.textContent='إخراج من الترتيب';
+  S.rank.splice(MV,1);$('mdlg').classList.remove('on');save();render();toast('أُخرج من الترتيب')});
+$('unr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addall'){R.est.forEach((x,i)=>{if(x.st==='غير مُدرج في الترتيب'&&S.rank.length<MAXR)S.rank.push({n:S.emps[i].n,s:''})});save();render();return}
+  if(b.dataset.add){if(S.rank.length>=MAXR){toast('الحد 200 خانة');return}S.rank.push({n:b.dataset.add,s:''});HL=S.rank.length;save();render()}});
+['fq','fg','fd','fs','fm'].forEach(id=>$(id).addEventListener(id==='fq'?'input':'change',()=>{if(id==='fd')$('fs').value='';drawRank()}));
+
+/* drag & drop on the position badge (mouse + touch) */
+(()=>{let src=null,ghostOver=null;
+  const clear=()=>{document.querySelectorAll('.drop-before').forEach(x=>x.classList.remove('drop-before'));document.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'))};
+  $('rlist').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag]');if(!h)return;e.preventDefault();src=+h.dataset.drag;h.closest('.it').classList.add('dragging');h.setPointerCapture(e.pointerId)});
+  $('rlist').addEventListener('pointermove',e=>{if(src==null)return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.it[data-i]');
+    document.querySelectorAll('.drop-before').forEach(x=>x.classList.remove('drop-before'));ghostOver=el?+el.dataset.i:null;if(el)el.classList.add('drop-before');
+    if(e.clientY<70)window.scrollBy(0,-12);else if(e.clientY>innerHeight-110)window.scrollBy(0,12)});
+  const end=()=>{if(src==null)return;const s=src;src=null;clear();if(ghostOver!=null&&ghostOver!==s)moveTo(s,ghostOver>s?ghostOver-1:ghostOver)};
+  $('rlist').addEventListener('pointerup',end);$('rlist').addEventListener('pointercancel',()=>{src=null;clear()});
+})();
+
+function drawDash(){
+  const{sl,plan,act,C,est}=R,cum=sl.cum,sumP=S.pct.reduce((a,b)=>a+b,0);
+  $('pctb').innerHTML=GR.map((g,i)=>`<tr><td><span class="chip c${i}">${g}</span></td><td><input class="pl" style="width:76px" type="number" step="1" min="0" max="100" value="${+(S.pct[i]*100).toFixed(2)}" data-pct="${i}"></td><td><b>${sl.cnt[i]}</b></td><td>${sl.cnt[i]?(cum[i]-sl.cnt[i]+1)+' إلى '+cum[i]:'لا خانات'}</td></tr>`).join('')+
+    `<tr><td><b>المجموع</b></td><td><b class="${Math.round(sumP*1e4)===1e4?'ok':'bad'}">${+(sumP*100).toFixed(2)}%</b></td><td><b>${cum[4]}</b></td><td></td></tr>`;
+  $('pctn').innerHTML=Math.round(sumP*1e4)===1e4?'<span class="ok">✓ مجموع النسب 100%</span>':'<span class="bad">⚠ مجموع النسب يجب أن يكون 100%</span>';
+  let allOk=true;
+  $('dtb').innerHTML=S.depts.map((d,i)=>{const P=plan[i],A=act[i],N=P.p.reduce((a,b)=>a+b,0),over=A.reduce((s,a,g)=>s+Math.max(0,a-P.p[g]),0);
+    const st=N>C[i]?`⚠ الخطة أكثر من الموظفين بـ ${N-C[i]}`:N<C[i]?`⚠ الخطة أقل من الموظفين بـ ${C[i]-N}`:over?`⚠ الفعلي يتجاوز الخطة في ${over} خانة`:'✓';if(st!=='✓')allOk=false;
+    const un=S.emps.filter((e,k)=>e.d===d&&est[k].st).length;
+    const cell=g=>`<td><input class="pl${P.man[g]?' man':''}" type="number" min="0" step="1" value="${P.p[g]}" data-pd="${i}" data-pg="${g}" title="التلقائي: ${P.auto[g]}"> / <b class="${A[g]>P.p[g]?'bad':''}">${A[g]}</b></td>`;
+    return`<tr><td class="l"><b>${esc(d)}</b></td><td>${C[i]}</td>${cell(0)}${cell(1)}${cell(2)}<td>${A[3]}</td><td>${A[4]}</td><td class="${st==='✓'?'ok':'bad'}">${st}</td><td class="${un?'bad':''}">${un}</td></tr>`}).join('')+
+    `<tr><td class="l"><b>المجموع</b></td><td><b>${C.reduce((a,b)=>a+b,0)}</b></td>${[0,1,2].map(g=>`<td><b>${plan.reduce((s,p)=>s+p.p[g],0)}</b> / ${act.reduce((s,a)=>s+a[g],0)}</td>`).join('')}<td>${act.reduce((s,a)=>s+a[3],0)}</td><td>${act.reduce((s,a)=>s+a[4],0)}</td><td></td><td></td></tr>`;
+  const diff=[0,1,2].map(g=>plan.reduce((s,p)=>s+p.p[g],0)-sl.cnt[g]);
+  $('dchk').innerHTML=(allOk?'<span class="ok">✓ كل الإدارات سليمة</span>':'<span class="bad">⚠ إدارات تحتاج مراجعة</span>')+' · '+(diff.every(x=>x===0)?'<span class="ok">✓ مجموع خطط الإدارات مطابق لعدد الخانات</span>':`<span class="bad">⚠ الفرق بين الخطة والخانات: ${diff.map((x,g)=>x?GR[g]+' '+(x>0?'+':'')+x:'').filter(Boolean).join('، ')}</span>`);
+  $('mtb').innerHTML=S.managers.map(m=>{const c=[0,0,0,0,0];let n=0;R.rows.forEach(x=>{if(x.e?.m===m){n++;if(x.g>=0)c[x.g]++}});return`<tr><td class="l">${esc(m)}</td><td><b>${n}</b></td>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`}).join('');
+}
+$('pctb').addEventListener('change',e=>{const i=e.target.dataset.pct;if(i==null)return;const v=+e.target.value;if(!(v>=0&&v<=100)){toast('النسبة بين 0 و 100');render();return}S.pct[+i]=+(v/100).toFixed(4);save();render()});
+$('dtb').addEventListener('change',e=>{const d=e.target.dataset.pd,g=e.target.dataset.pg;if(d==null)return;const v=e.target.value.trim();
+  S.plan[+d]=S.plan[+d]||[null,null,null];S.plan[+d][+g]=v===''?null:Math.max(0,Math.round(+v));
+  if(S.plan[+d][+g]===R.plan[+d].auto[+g]&&v!=='')S.plan[+d][+g]=null;save();render()});
+
+function drawEmps(){
+  const d=$('ed').value;opts($('ed'),S.depts,'كل الإدارات',d);
+  const q=norm($('eq').value),st=$('est').value;let n=0;
+  $('etb').innerHTML=S.emps.map((e,i)=>({e,i,s:R.est[i]})).filter(o=>(!q||o.e.n.includes(q))&&(!$('ed').value||o.e.d===$('ed').value)&&(!st||(st==='1'?!!o.s.st:!o.s.st)))
+    .map(o=>{const x=o.s.x;return`<tr><td>${++n}</td><td class="l"><b>${esc(o.e.n)}</b></td><td>${esc(o.e.t)}</td><td>${esc(o.e.d)}</td><td>${esc(o.e.s)}</td><td>${esc(o.e.m)}</td><td>${x?`<a href="#" data-go="${x.pos}">${x.pos}</a>`:'—'}</td><td>${o.s.st?`<span class="chip cx">${o.s.st}</span>`:`<span class="chip c${x.g}">${x.final}</span>`}</td><td><button class="ib" data-ee="${o.i}" aria-label="تعديل">✎</button></td></tr>`}).join('');
+  const un=R.est.filter(x=>x.st).length;$('enote').innerHTML=`عدد الموظفين: <b>${S.emps.length}</b> · لم يُقيَّموا: <b class="${un?'bad':'ok'}">${un}</b>`;
+}
+['eq','ed','est'].forEach(id=>$(id).addEventListener(id==='eq'?'input':'change',drawEmps));
+let EI=null;
+function openEmp(i){EI=i;const e=i==null?{n:'',t:S.types[0]||'',d:S.depts[0],s:'',m:S.managers[0]||''}:S.emps[i];
+  $('edt').textContent=i==null?'إضافة موظف':'تعديل موظف';$('en').value=e.n;opts($('et'),S.types,null,e.t);opts($('edp'),S.depts,null,e.d);
+  const fillSec=()=>opts($('es'),S.sections[S.depts.indexOf($('edp').value)]||[],'—',$('es').value||e.s);fillSec();$('es').value=e.s||'';$('edp').onchange=()=>{$('es').value='';fillSec()};
+  opts($('em'),S.managers,null,e.m);$('edel').hidden=i==null;$('emsg').textContent='';$('edlg').classList.add('on');setTimeout(()=>$('en').focus(),50)}
+$('eadd').addEventListener('click',()=>{if(S.emps.length>=MAXE){toast('الحد 200 موظف كما في الإكسل');return}openEmp(null)});
+$('etb').addEventListener('click',e=>{const b=e.target.closest('[data-ee]');if(b){openEmp(+b.dataset.ee);return}const a=e.target.closest('[data-go]');if(a){e.preventDefault();HL=+a.dataset.go;go('rank')}});
+$('ecancel').addEventListener('click',()=>$('edlg').classList.remove('on'));
+$('esave').addEventListener('click',()=>{const n=norm($('en').value);if(n.length<3){$('emsg').textContent='اكتب الاسم';return}
+  if(S.emps.some((x,k)=>x.n===n&&k!==EI)){$('emsg').textContent='الاسم موجود مسبقًا';return}
+  const rec={n,t:$('et').value,d:$('edp').value,s:$('es').value,m:$('em').value};
+  if(EI==null){S.emps.push({...rec,o:null})}else{const old=S.emps[EI].n;Object.assign(S.emps[EI],rec);if(old!==n)S.rank.forEach(r=>{if(r.n===old)r.n=n})}
+  $('edlg').classList.remove('on');save();render();toast('تم الحفظ ✓')});
+$('edel').addEventListener('click',()=>{const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';
+  const e=S.emps[EI];if(e.o)S.deleted.push(e.o);S.emps.splice(EI,1);S.rank=S.rank.filter(r=>r.n!==e.n);$('edlg').classList.remove('on');save();render();toast('حُذف الموظف')});
+
+function listEd(box,arr,max,onRename){
+  box.innerHTML=arr.map((v,i)=>`<div class="r"><input value="${esc(v)}" data-li="${i}" maxlength="60"><button class="ib" data-lx="${i}" aria-label="حذف">✕</button></div>`).join('')||'<p class="note">لا توجد عناصر.</p>';
+  box.onchange=e=>{const i=e.target.dataset.li;if(i==null)return;const v=norm(e.target.value);if(!v||arr.some((x,k)=>x===v&&k!==+i)){toast('اسم فارغ أو مكرر');render();return}const old=arr[+i];arr[+i]=v;onRename&&onRename(old,v);save();render()};
+  box.onclick=e=>{const b=e.target.closest('[data-lx]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='؟';return}arr.splice(+b.dataset.lx,1);save();render()};
+}
+function drawLists(){
+  $('ldep').innerHTML=S.depts.map((v,i)=>`<div class="r"><input value="${esc(v)}" data-dp="${i}" maxlength="60"><span class="tag" style="align-self:center">${R.C[i]} موظف</span></div>`).join('');
+  const sd=$('lsd').value;opts($('lsd'),S.depts,null,sd||S.depts[0]);const di=S.depts.indexOf($('lsd').value);
+  listEd($('lsec'),S.sections[di],MAXSEC,(o,v)=>S.emps.forEach(e=>{if(e.d===S.depts[di]&&e.s===o)e.s=v}));
+  listEd($('lman'),S.managers,MAXMAN,(o,v)=>S.emps.forEach(e=>{if(e.m===o)e.m=v}));
+  listEd($('ltyp'),S.types,MAXTYP,(o,v)=>S.emps.forEach(e=>{if(e.t===o)e.t=v}));
+  $('lrng').innerHTML=GR.map((g,i)=>{const R0=rngOf(i);return`<tr><td><span class="chip c${i}">${g}</span></td><td><input class="pl" style="width:80px" type="number" step="0.01" value="${R0.from}" data-rf="${i}"></td><td>${i===0?`<input class="pl" style="width:80px" type="number" step="0.01" value="${S.ranges.max}" id="rmax">`:R0.to.toFixed(2)}</td></tr>`}).join('');
+}
+$('ldep').addEventListener('change',e=>{const i=e.target.dataset.dp;if(i==null)return;const v=norm(e.target.value);if(!v||S.depts.some((x,k)=>x===v&&k!==+i)){toast('اسم فارغ أو مكرر');render();return}
+  const o=S.depts[+i];S.depts[+i]=v;S.emps.forEach(x=>{if(x.d===o)x.d=v});save();render()});
+$('lsd').addEventListener('change',drawLists);
+$('lsecadd').addEventListener('click',()=>{const a=S.sections[S.depts.indexOf($('lsd').value)];if(a.length>=MAXSEC){toast('الحد 12 قسمًا');return}a.push('قسم جديد '+(a.length+1));save();render()});
+$('lmanadd').addEventListener('click',()=>{if(S.managers.length>=MAXMAN){toast('الحد 10 مديرين');return}S.managers.push('مدير جديد '+(S.managers.length+1));save();render()});
+$('ltypadd').addEventListener('click',()=>{if(S.types.length>=MAXTYP){toast('الحد 12 نوعًا');return}S.types.push('نوع جديد '+(S.types.length+1));save();render()});
+$('lrng').addEventListener('change',e=>{if(e.target.id==='rmax'){S.ranges.max=r2(+e.target.value||5)}else if(e.target.dataset.rf!=null){S.ranges.from[+e.target.dataset.rf]=r2(+e.target.value||0)}save();render()});
+
+function drawFile(){$('finfo').innerHTML=S.file?`آخر استيراد: <b>${esc(S.file)}</b> — ${new Date(S.imported).toLocaleString('ar-SA')}`:''}
+$('wipe').addEventListener('click',()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح البيانات من هذا الجهاز'},4000);return}
+  localStorage.removeItem(KEY);S=null;PAGE='rank';render();toast('تم مسح البيانات من هذا الجهاز')});
+
+function go(p){PAGE=p;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render();if(!HL)window.scrollTo(0,0)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
+
+/* ---------- minimal ZIP (xlsx) reader / writer ---------- */
+const u16=(b,o)=>b[o]|b[o+1]<<8,u32=(b,o)=>(b[o]|b[o+1]<<8|b[o+2]<<16|b[o+3]<<24)>>>0;
+async function inflate(d){const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function unzip(buf){const b=new Uint8Array(buf);let e=b.length-22;while(e>=0&&u32(b,e)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  const n=u16(b,e+10);let p=u32(b,e+16);const out=[];const td=new TextDecoder();
+  for(let k=0;k<n;k++){const m=u16(b,p+10),cs=u32(b,p+20),nl=u16(b,p+28),xl=u16(b,p+30),cl=u16(b,p+32),lo=u32(b,p+42),name=td.decode(b.subarray(p+46,p+46+nl));
+    const ds=lo+30+u16(b,lo+26)+u16(b,lo+28),raw=b.subarray(ds,ds+cs);out.push({name,data:m===0?raw.slice():await inflate(raw)});p+=46+nl+xl+cl}
+  return out}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function deflate(d){if(typeof CompressionStream==='undefined')return null;try{const s=new Blob([d]).stream().pipeThrough(new CompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}catch(e){return null}}
+async function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const nm=te.encode(f.name),crc=crc32(f.data),cd=await deflate(f.data),m=cd?8:0,body=cd||f.data;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,m,true);h.setUint32(14,crc,true);h.setUint32(18,body.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,body);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,m,true);c.setUint32(16,crc,true);c.setUint32(20,body.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+body.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),eo=new DataView(new ArrayBuffer(22));eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);eo.setUint32(12,cs,true);eo.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(eo.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+
+/* ---------- workbook access ---------- */
+const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const SH={rank:'الترتيب',dash:'اللوحة',emp:'الموظفون',lists:'القوائم'};
+async function openBook(file){
+  const files=await unzip(await file.arrayBuffer()),get=n=>files.find(f=>f.name===n),td=new TextDecoder(),dp=new DOMParser();
+  const xml=n=>{const f=get(n);return f?dp.parseFromString(td.decode(f.data),'application/xml'):null};
+  const wb=xml('xl/workbook.xml'),rels=xml('xl/_rels/workbook.xml.rels');if(!wb||!rels)throw new Error('ليس ملف إكسل صالحًا');
+  const rmap={};[...rels.getElementsByTagName('Relationship')].forEach(r=>rmap[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const sheets={};[...wb.getElementsByTagNameNS(NS,'sheet')].forEach(s=>{const id=s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=rmap[id];t=t.startsWith('/')?t.slice(1):'xl/'+t;sheets[s.getAttribute('name')]=t});
+  for(const k of Object.values(SH))if(!sheets[k])throw new Error(`الورقة «${k}» غير موجودة في الملف`);
+  const ssx=xml('xl/sharedStrings.xml'),sst=ssx?[...ssx.getElementsByTagNameNS(NS,'si')].map(si=>[...si.getElementsByTagNameNS(NS,'t')].map(t=>t.textContent).join('')):[];
+  const docs={};for(const [k,n] of Object.entries(SH))docs[k]={path:sheets[n],doc:xml(sheets[n])};
+  const idx={};for(const k in docs){const m=new Map();[...docs[k].doc.getElementsByTagNameNS(NS,'c')].forEach(c=>m.set(c.getAttribute('r'),c));idx[k]=m}
+  const val=(k,ref)=>{const c=idx[k].get(ref);if(!c)return null;const t=c.getAttribute('t'),v=c.getElementsByTagNameNS(NS,'v')[0];
+    if(t==='inlineStr'){return[...c.getElementsByTagNameNS(NS,'t')].map(x=>x.textContent).join('')}
+    if(!v)return null;const s=v.textContent;if(t==='s')return sst[+s]??'';if(t==='str'||t==='e')return s;if(t==='b')return s==='1';return s===''?null:+s};
+  const hasF=(k,ref)=>{const c=idx[k].get(ref);return!!(c&&c.getElementsByTagNameNS(NS,'f')[0])};
+  return{files,docs,idx,val,hasF,sst,td}}
+const col=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+function readState(B,fname){
+  const s=x=>norm(x==null?'':String(x));
+  const depts=[];for(let r=4;r<4+NDEP;r++)depts.push(s(B.val('lists','B'+r))||('إدارة '+(r-3)));
+  const managers=[];for(let r=4;r<4+MAXMAN;r++){const v=s(B.val('lists','D'+r));if(v)managers.push(v)}
+  const types=[];for(let r=4;r<4+MAXTYP;r++){const v=s(B.val('lists','X'+r));if(v)types.push(v)}
+  const sections=depts.map((d,i)=>{const a=[];for(let r=4;r<4+MAXSEC;r++){const v=s(B.val('lists',col(9+i)+r));if(v)a.push(v)}return a});
+  const from=[4,5,6,7,8].map(r=>+B.val('lists','G'+r)||0),max=+B.val('lists','H4')||5;
+  const pct=['C','E','G','I','K'].map(c=>+B.val('dash',c+'5')||0);
+  const plan=[];for(let i=0;i<NDEP;i++){const r=11+i;plan.push(['D','F','H'].map(c=>B.hasF('dash',c+r)?null:(+B.val('dash',c+r)||0)))}
+  const emps=[];for(let r=5;r<5+MAXE;r++){const n=s(B.val('emp','C'+r));if(!n)continue;emps.push({n,t:s(B.val('emp','D'+r)),d:s(B.val('emp','E'+r)),s:s(B.val('emp','F'+r)),m:s(B.val('emp','G'+r)),o:n})}
+  const rank=[];for(let r=7;r<7+MAXR;r++){const n=s(B.val('rank','D'+r));if(!n)continue;const v=B.val('rank','I'+r);rank.push({n,s:v==null||v===''?'':+v})}
+  return{v:1,file:fname,imported:new Date().toISOString(),pct,ranges:{from,max},depts,sections,managers,types,emps,rank,plan,deleted:[],snap:snap(B)}}
+function snap(B){let h=5381;const add=t=>{t=String(t??'');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;h=((h<<5)+h+124)|0};
+  for(let r=5;r<5+MAXE;r++)['C','D','E','F','G'].forEach(c=>add(B.val('emp',c+r)));for(let r=7;r<7+MAXR;r++){add(B.val('rank','D'+r));add(B.val('rank','I'+r))}return h}
+
+async function doImport(file){
+  if(!file)return;if(!/\.xlsx$/i.test(file.name)){toast('اختر ملف xlsx');return}
+  if(typeof DecompressionStream==='undefined'){toast('المتصفح قديم، حدّثه أو استخدم Chrome');return}
+  if(S&&!confirm('الاستيراد يستبدل بيانات التطبيق الحالية في هذا الجهاز ببيانات الملف. متابعة؟'))return;
+  try{toast('جارٍ القراءة…');const B=await openBook(file);S=readState(B,file.name);save();PAGE='rank';go('rank');
+    toast(`تم الاستيراد ✓ — ${S.emps.length} موظف، ${S.rank.length} في الترتيب`,3500)}
+  catch(e){console.error(e);toast('تعذّر قراءة الملف: '+(e.message||'تأكد أنه ملف التقديرات'),4000)}}
+document.querySelectorAll('.impf').forEach(i=>i.addEventListener('change',()=>{doImport(i.files[0]);i.value=''}));
+const dropz=document.querySelector('.drop');dropz.addEventListener('dragover',e=>e.preventDefault());dropz.addEventListener('drop',e=>{e.preventDefault();doImport(e.dataTransfer.files[0])});
+
+/* writing cells */
+function setCell(D,ref,v){
+  const doc=D.doc,sd=doc.getElementsByTagNameNS(NS,'sheetData')[0],m=/^([A-Z]+)(\d+)$/.exec(ref),rn=+m[2];
+  const cidx=s=>[...s].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);
+  let row=[...sd.getElementsByTagNameNS(NS,'row')].find(r=>+r.getAttribute('r')===rn);
+  if(!row){row=doc.createElementNS(NS,'row');row.setAttribute('r',rn);const nx=[...sd.getElementsByTagNameNS(NS,'row')].find(r=>+r.getAttribute('r')>rn);sd.insertBefore(row,nx||null)}
+  let c=[...row.getElementsByTagNameNS(NS,'c')].find(x=>x.getAttribute('r')===ref);
+  if(!c){c=doc.createElementNS(NS,'c');c.setAttribute('r',ref);const nx=[...row.getElementsByTagNameNS(NS,'c')].find(x=>cidx(/^[A-Z]+/.exec(x.getAttribute('r'))[0])>cidx(m[1]));row.insertBefore(c,nx||null)}
+  const f0=c.getElementsByTagNameNS(NS,'f')[0];if(f0&&f0.getAttribute('t')==='shared'&&f0.getAttribute('ref'))throw new Error('shared:'+ref);
+  while(c.firstChild)c.removeChild(c.firstChild);c.removeAttribute('t');
+  if(v==null||v==='')return;
+  if(typeof v==='number'){const e=doc.createElementNS(NS,'v');e.textContent=String(v);c.appendChild(e)}
+  else if(v.f){const e=doc.createElementNS(NS,'f');e.textContent=v.f;c.appendChild(e)}
+  else{c.setAttribute('t','inlineStr');const is=doc.createElementNS(NS,'is'),t=doc.createElementNS(NS,'t');t.textContent=String(v);if(/^\s|\s$/.test(v))t.setAttribute('xml:space','preserve');is.appendChild(t);c.appendChild(is)}
+}
+function unshareBlock(D,check){ // expand shared formulas whose group touches the dashboard plan block
+  const fs=[...D.doc.getElementsByTagNameNS(NS,'f')].filter(f=>f.getAttribute('t')==='shared');
+  const masters=new Map();fs.forEach(f=>{if(f.getAttribute('ref'))masters.set(f.getAttribute('si'),f)});
+  for(const [si,mf] of masters){const ref=mf.getAttribute('ref');if(!check(ref))continue;
+    const mc=mf.parentNode,mr=/^([A-Z]+)(\d+)$/.exec(mc.getAttribute('r')),base=mf.textContent;
+    fs.filter(f=>f.getAttribute('si')===si).forEach(f=>{const c=f.parentNode,cr=/^([A-Z]+)(\d+)$/.exec(c.getAttribute('r'));
+      if(cr[1]!==mr[1])throw new Error('shared-cols');const dr=+cr[2]-+mr[2];
+      f.removeAttribute('t');f.removeAttribute('ref');f.removeAttribute('si');f.textContent=base.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g,(all,a,cc,b,r)=>a+cc+b+(b?r:(+r+dr)))})}
+}
+$('expf').addEventListener('change',async()=>{const file=$('expf').files[0];$('expf').value='';if(!file||!S)return;
+  try{toast('جارٍ التحديث…',8000);const B=await openBook(file);
+    if(B.idx&&snap(B)!==S.snap&&!confirm('تنبيه: الموظفون أو الترتيب في هذا الملف تغيّروا بعد آخر استيراد للتطبيق. التحديث سيكتب بيانات التطبيق فوقها. متابعة؟'))return;
+    // employees → rows (keep national ID column H untouched)
+    const E=B.docs.emp,rowOf=new Map(),free=[];for(let r=5;r<5+MAXE;r++){const n=norm(B.val('emp','C'+r)??'');if(n)rowOf.set(n,r);else free.push(r)}
+    const used=new Set(),del=new Set(S.deleted);let kept=0;
+    S.emps.forEach(e=>{let r=(e.o&&rowOf.get(e.o))||rowOf.get(e.n);if(!r||used.has(r)){r=free.shift();if(!r)throw new Error('لا توجد صفوف فارغة للموظفين');}
+      used.add(r);setCell(E,'C'+r,e.n);setCell(E,'D'+r,e.t);setCell(E,'E'+r,e.d);setCell(E,'F'+r,e.s);setCell(E,'G'+r,e.m)});
+    for(const [n,r] of rowOf){if(used.has(r))continue;if(del.has(n)){['C','D','E','F','G','H'].forEach(c=>setCell(E,c+r,null))}else kept++}
+    // ranking
+    const K=B.docs.rank;for(let i=0;i<MAXR;i++){const x=S.rank[i],r=7+i;setCell(K,'D'+r,x?x.n:null);setCell(K,'I'+r,x&&x.s!==''&&x.s!=null?+x.s:null)}
+    // dashboard: percentages, department names, plans (explicit formulas when automatic)
+    const P=B.docs.dash;unshareBlock(P,ref=>{const m=/^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(ref);const c1=m[1],r1=+m[2],c2=m[3]||c1,r2=+(m[4]||m[2]);return r2>=11&&r1<=17&&c2>='B'&&c1<='L'});
+    ['C','E','G','I','K'].forEach((c,i)=>setCell(P,c+'5',+S.pct[i]));
+    S.depts.forEach((d,i)=>{const r=11+i,m=S.plan[i]||[null,null,null];setCell(P,'B'+r,d);
+      setCell(P,'D'+r,m[0]!=null?m[0]:{f:`Y${r}`});setCell(P,'F'+r,m[1]!=null?m[1]:{f:`Z${r}-Y${r}`});setCell(P,'H'+r,m[2]!=null?m[2]:{f:`C${r}-D${r}-F${r}-J${r}-L${r}`});
+      setCell(P,'J'+r,{f:`K${r}`});setCell(P,'L'+r,{f:`M${r}`})});
+    // lists
+    const L=B.docs.lists;S.depts.forEach((d,i)=>setCell(L,'B'+(4+i),d));
+    for(let i=0;i<MAXMAN;i++)setCell(L,'D'+(4+i),S.managers[i]||null);
+    for(let i=0;i<MAXTYP;i++)setCell(L,'X'+(4+i),S.types[i]||null);
+    S.sections.forEach((a,di)=>{for(let k=0;k<MAXSEC;k++)setCell(L,col(9+di)+(4+k),a[k]||null)});
+    S.ranges.from.forEach((v,i)=>setCell(L,'G'+(4+i),v));setCell(L,'H4',S.ranges.max);
+    // serialize & package (drop calcChain, force full recalculation on open)
+    const xs=new XMLSerializer(),te=new TextEncoder(),out=new Map(B.files.map(f=>[f.name,f.data]));
+    for(const k in B.docs)out.set(B.docs[k].path,te.encode(xs.serializeToString(B.docs[k].doc)));
+    out.delete('xl/calcChain.xml');
+    const fix=(n,fn)=>{if(out.has(n))out.set(n,te.encode(fn(B.td.decode(out.get(n)))))};
+    fix('xl/_rels/workbook.xml.rels',s=>s.replace(/<Relationship[^>]*calcChain\.xml"[^>]*\/>/,''));
+    fix('[Content_Types].xml',s=>s.replace(/<Override[^>]*calcChain\.xml"[^>]*\/>/,''));
+    fix('xl/workbook.xml',s=>/<calcPr[^>]*fullCalcOnLoad/.test(s)?s:s.replace(/<calcPr([^>]*?)\/>/,'<calcPr$1 fullCalcOnLoad="1"/>'));
+    const blob=await zip(B.files.filter(f=>out.has(f.name)).map(f=>({name:f.name,data:out.get(f.name)})));
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name.replace(/\.xlsx$/i,'')+' - محدث.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    S.snap=snap(await openBook(new File([blob],'x.xlsx')));S.deleted=[];S.emps.forEach(e=>e.o=e.n);save();
+    toast(`تم ✓ نُزّل الملف المحدّث${kept?` — ${kept} موظف موجود في الملف وغير موجود في التطبيق تُرك كما هو`:''}`,5000)}
+  catch(e){console.error(e);toast('تعذّر تحديث الملف: '+(String(e.message).startsWith('shared')?'بنية الملف غير متوقعة':e.message),5000)}});
+
+/* install & share */
+(()=>{const b=$('inst');let P=null;const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!sa)b.hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();P=e;b.hidden=false});addEventListener('appinstalled',()=>b.hidden=true);
+  b.addEventListener('click',async()=>{if(P){P.prompt();const c=await P.userChoice;P=null;if(c.outcome==='accepted')b.hidden=true;return}
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    $('isteps').innerHTML=ios?'<li>افتح الرابط في <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b>.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>':'<li>افتح الرابط في <b>Chrome</b>.</li><li>اضغط القائمة <b>⋮</b>.</li><li>اختر <b>«تثبيت التطبيق»</b>.</li>';$('idlg').classList.add('on')});
+  $('ix').addEventListener('click',()=>$('idlg').classList.remove('on'));
+  $('shr').addEventListener('click',async()=>{const u=location.origin+location.pathname;if(navigator.share){try{await navigator.share({title:'توزيع تقديرات الموظفين',url:u})}catch(e){}return}
+    try{await navigator.clipboard.writeText(u);toast('نُسخ الرابط ✓')}catch(e){prompt('انسخ الرابط:',u)}});
+  document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.classList.remove('on')}));
+})();
+render();
+</script>
+</body>
+</html>
