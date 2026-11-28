@@ -87,7 +87,8 @@ nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,t
 .act{display:flex;gap:4px;align-items:center}
 .sc{width:68px!important;min-height:36px!important;padding:4px 6px!important;text-align:center;font-weight:700}
 .dragging{opacity:.5}
-.nm .svd{color:var(--tx);font-weight:600}.nm .svd s{text-decoration:line-through 2px;padding:0 6px;border-radius:999px;text-decoration-color:var(--ex)}
+.nm .svp{display:block;color:var(--g1);background:#fff;border:1px dashed var(--g1);border-radius:10px;padding:6px 8px;margin-top:4px;font-size:.8rem}.nm .svp b{display:inline}.nm .svp .bt{display:flex;gap:6px;margin-top:6px}.nm .svp .bt button{all:unset;cursor:pointer;font-weight:700;font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--pri)}.nm .svp .bt .y{background:var(--pri);color:#fff}.nm .svp .bt .k{color:var(--pri);background:#fff}
+.it.pend:not(.err){outline:2px dashed var(--g1);outline-offset:-1px}
 .nmb{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;max-width:100%;font-weight:700}
 .nmb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nmb::after{content:"▾";color:var(--mut);font-size:.8rem}
@@ -326,7 +327,7 @@ function render(){
 }
 function fillFilters(){
   const g=$('fg').value,d=$('fd').value,s=$('fs').value,m=$('fm').value;
-  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="n"${g==='n'?' selected':''}>بلا درجة</option><option value="s"${g==='s'?' selected':''}>عدّلتُ تقييم المشرف</option><option value="x"${g==='x'?' selected':''}>بها خطأ أو تنبيه</option>`;
+  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="n"${g==='n'?' selected':''}>بلا درجة</option><option value="x"${g==='x'?' selected':''}>بها خطأ أو تنبيه</option>`;
   opts($('fd'),S.depts,'كل الإدارات',d);const secs=d?(S.sections[S.depts.indexOf(d)]||[]):[...new Set(S.sections.flat())];opts($('fs'),secs,'كل الأقسام',s);opts($('fm'),S.managers,'كل المديرين',m);
 }
 function drawRank(){
@@ -335,15 +336,18 @@ function drawRank(){
   const err=rows.filter(x=>x.msg.length).length,wr=rows.filter(x=>x.warn.length).length,un=R.est.filter(x=>x.st).length;
   $('rstat').innerHTML=`المُقيَّمون: <b>${S.emps.length-un}</b> من ${S.emps.length} · لم يُقيَّموا: <b class="${un?'bad':'ok'}">${un}</b> · أخطاء: <b class="${err?'bad':'ok'}">${err}</b> · تجاوز خطة: <b class="${wr?'bad':'ok'}">${wr}</b>`;
   const q=norm($('fq').value),fg=$('fg').value,fd=$('fd').value,fs=$('fs').value,fm=$('fm').value;
-  const filt=!!(q||fg||fd||fs||fm);
-  const vis=rows.filter(x=>(!q||x.n.includes(q))&&(!fg||(fg==='x'?(x.msg.length||x.warn.length):fg==='n'?(x.sc===''||x.sc==null):fg==='s'?!!svDiff(x):String(x.g)===fg))&&(!fd||x.e?.d===fd)&&(!fs||x.e?.s===fs)&&(!fm||x.e?.m===fm));
+  const pend=rows.filter(x=>svPend(x));
+  $('rstat').innerHTML+=pend.length?`<span style="display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--g1b);color:var(--g1)">📝 تقييمات المشرفين بانتظار قرارك: <b>${pend.length}</b> · <button class="fix" id="svonly">${SVONLY?'عرض الجميع':'عرضها فقط'}</button> · <button class="fix" id="svall">اعتماد الكل</button></span>`:'';
+  if(!pend.length)SVONLY=false;
+  const filt=!!(q||fg||fd||fs||fm||SVONLY);
+  const vis=rows.filter(x=>(!SVONLY||svPend(x))&&(!q||x.n.includes(q))&&(!fg||(fg==='x'?(x.msg.length||x.warn.length):fg==='n'?(x.sc===''||x.sc==null):String(x.g)===fg))&&(!fd||x.e?.d===fd)&&(!fs||x.e?.s===fs)&&(!fm||x.e?.m===fm));
   let h='',lastG=null;
   vis.forEach(x=>{
     if(!filt&&x.g!==lastG){lastG=x.g;const R0=x.g>=0?rngOf(x.g):null;h+=`<div class="band"><span class="chip ${x.g>=0?'c'+x.g:'cx'}">${x.g>=0?GR[x.g]:'خارج الخانات'}</span>${R0?`<small>الدرجة من ${R0.from.toFixed(2)} إلى ${R0.to.toFixed(2)}</small>`:''}</div>`}
-    const e=x.e,cls=(x.g>=0?'g'+x.g+' ':'')+(x.msg.length?'err':(x.warn.length?'wrn':''));
+    const e=x.e,cls=(x.g>=0?'g'+x.g+' ':'')+(x.msg.length?'err':(x.warn.length?'wrn':''))+(svPend(x)?' pend':'');
     h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
       <div class="pos" data-drag="${x.pos-1}" title="اسحب لتغيير الترتيب">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
-      <div class="nm"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button><small>${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}${(()=>{const d=svDiff(x);if(!d)return'';return d.type==='g'?`<span class="msg svd">تقدير المشرف: <s class="c${d.sg}">${d.sg>=0?GR[d.sg]:'—'} (${(+d.v).toFixed(2)})</s> ← ${GR[x.g]}</span>`:`<span class="msg w">⚠ المشرف أعطاه ${(+d.v).toFixed(2)}</span>`})()}</div>
+      <div class="nm"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button><small>${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}${(()=>{const d=svPend(x);if(!d)return'';return`<span class="msg svp">📝 المشرف قيّمه: <b>${d.sg>=0?GR[d.sg]:'—'}</b> بدرجة <b>${d.v.toFixed(2)}</b><span class="bt"><button class="y" data-sva="${x.pos-1}">انقله</button><button class="k" data-svk="${x.pos-1}">اتركه كما هو</button></span></span>`})()}</div>
       <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${S.ranges.max}" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
       <select class="gsel ${x.g>=0?'c'+x.g:'cx'}" data-gs="${x.pos-1}" aria-label="تقدير ${esc(x.n)}">${x.g<0?'<option selected>خارج الخانات</option>':''}${GR.map((g,k)=>`<option value="${k}"${k===x.g?' selected':''}${sl.cnt[k]?'':' disabled'}>${g}</option>`).join('')}</select>
       <button class="ib" data-up="${x.pos-1}" ${x.pos===1?'disabled':''} aria-label="أعلى">⬆</button><button class="ib" data-dn="${x.pos-1}" ${x.pos===rows.length?'disabled':''} aria-label="أسفل">⬇</button><button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
@@ -353,8 +357,10 @@ function drawRank(){
   if(HL){const el=document.querySelector(`.it[data-i="${HL-1}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});HL=null}
 }
 const scGrade=v=>{if(v===''||v==null)return -1;for(let g=0;g<5;g++){const Q=rngOf(g);if(v>=Q.from&&v<=Q.to)return g}return -1};
-function svDiff(x){const v=svScore(x.n);if(v===''||v==null)return null;const sg=scGrade(+v);
-  if(x.g>=0&&sg!==x.g)return{type:'g',v,sg};if(String(v)!==String(x.sc??''))return{type:'s',v,sg};return null}
+function svPend(x){const v=svScore(x.n);if(v===''||v==null)return null;if(String(+v)===String(x.sc===''||x.sc==null?'':+x.sc))return null;
+  const ts=(S.svTs||{})[x.n];if(ts&&(S.svAck||{})[x.n]===ts)return null;return{v:+v,sg:scGrade(+v)}}
+const svAck=n=>{S.svAck=S.svAck||{};S.svAck[n]=(S.svTs||{})[n]||1};
+let SVONLY=false;
 function moveTo(from,to){to=Math.max(0,Math.min(S.rank.length-1,to));if(from===to)return;const [it]=S.rank.splice(from,1);S.rank.splice(to,0,it);HL=to+1;save();render()}
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.up)moveTo(+b.dataset.up,+b.dataset.up-1);else if(b.dataset.dn)moveTo(+b.dataset.dn,+b.dataset.dn+1);
@@ -371,6 +377,16 @@ function moveToGrade(i,g){const{cnt,cum}=R.sl;if(!cnt[g])return;const st=g?cum[g
   save();render();
   toast(`أصبح تقدير ${me.n}: ${GR[g]} بدرجة ${(+me.s).toFixed(2)}`+(ch.length?` — وتغيّر تبعًا لذلك تقدير: ${ch.join('، ')}`:''),7000)}
 $('rlist').addEventListener('change',e=>{if(e.target.dataset.gs!=null){moveToGrade(+e.target.dataset.gs,+e.target.value);return}});
+$('rstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='svonly'){SVONLY=!SVONLY;drawRank();return}
+  if(b.id==='svall'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}
+    let n=0;R.rows.forEach(x=>{const d=svPend(x);if(d){S.rank[x.pos-1].s=d.v;svAck(x.n);n++}});SVONLY=false;save();render();
+    toast(`اعتُمد عدد ${n} من تقييمات المشرفين. اضغط «ترتيب حسب الدرجة» لترتيبهم وفق درجاتهم`,6000)}});
+$('rlist').addEventListener('click',e=>{const a=e.target.closest('[data-sva],[data-svk]');if(a){
+    const i=+(a.dataset.sva??a.dataset.svk),r=S.rank[i];
+    if(a.dataset.svk!=null){svAck(r.n);save();render();toast('أُبقي تقييمك ✓');return}
+    const v=+S.sv[r.n],g=scGrade(v),cur=gradeAt(i+1,R.sl.cum);svAck(r.n);r.s=v;
+    if(g>=0&&g!==cur)moveToGrade(i,g);else{save();render();toast('اعتُمد تقييم المشرف ✓')}return}});
 $('rlist').addEventListener('click',e=>{const f=e.target.closest('[data-fix]');if(f){moveToGrade(+f.dataset.fix,+f.dataset.g);return}
   const pk=e.target.closest('[data-pick]');if(pk)openPick(+pk.dataset.pick)});
 let PK=null;
@@ -636,8 +652,8 @@ async function gs(o,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.a
 const SY={dirty:false,busy:false,t:null,last:0,links:[],sv:[],err:'',ready:false};
 function schedPush(){SY.dirty=true;clearTimeout(SY.t);SY.t=setTimeout(push,1800)}
 const svScore=n=>{const v=S&&S.sv?S.sv[n]:undefined;return v==null?'':v};
-function applySv(sv){if(!S)return 0;S.sv=S.sv||{};S.svSeen=S.svSeen||{};let n=0;
-  sv.forEach(([name,sc,ts])=>{S.sv[name]=sc;if(ts>(S.svSeen[name]||0)){S.svSeen[name]=ts;const r=S.rank.find(x=>x.n===name);if(r&&String(r.s)!==String(sc)){r.s=sc;n++}}});
+function applySv(sv){if(!S)return 0;S.sv={};S.svTs={};S.svSeen=S.svSeen||{};let n=0;
+  sv.forEach(([name,sc,ts])=>{S.sv[name]=sc;S.svTs[name]=ts;if(ts>(S.svSeen[name]||0)){S.svSeen[name]=ts;if(sc!==''&&sc!=null)n++}});
   return n}
 function takeServer(d){const sv=S&&S.sv,seen=S&&S.svSeen;S=d.state;S.rv=d.v;if(!S.sv&&sv)S.sv=sv;if(!S.svSeen&&seen)S.svSeen=seen}
 async function push(){if(MODE!=='admin'||!S)return;if(SY.busy){schedPush();return}SY.busy=true;
@@ -645,7 +661,7 @@ async function push(){if(MODE!=='admin'||!S)return;if(SY.busy){schedPush();retur
       const QO=S.qopen||{};st.quota=Object.fromEntries(S.depts.map((d,i)=>[d,[0,1].map(g=>(QO[d]||[])[g]?999:C.plan[i].p[g])]))}catch(e){}
     const r=await gs({a:'ad_put',ak:AK,v:S.rv||0,state:st});
     if(r.ok){S.rv=r.v;SY.dirty=false;SY.links=r.links||SY.links;SY.err='';SY.last=Date.now();saveLocal()}
-    else if(r.err==='conflict'){takeServer(r);SY.dirty=false;const n=applySv(r.sv||[]);SY.links=r.links||[];saveLocal();render();toast('حُدّثت البيانات من جهازك الآخر، ولم يُحفظ آخر تعديل أجريته هنا؛ فأعِده إن احتجت إليه'+(n?` · و${n} درجة جديدة من المشرفين`:''),7000);if(n)schedPush()}
+    else if(r.err==='conflict'){takeServer(r);SY.dirty=false;const n=applySv(r.sv||[]);SY.links=r.links||[];saveLocal();render();toast('حُدّثت البيانات من جهازك الآخر، ولم يُحفظ آخر تعديل أجريته هنا؛ فأعِده إن احتجت إليه'+(n?` · وتقييمات جديدة من المشرفين: ${n}`:''),7000);if(n)schedPush()}
     else{SY.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّرت المزامنة'}}
   catch(e){SY.err='لا يوجد اتصال، والتعديلات محفوظة في الجهاز وستُرسل لاحقًا';setTimeout(()=>{if(SY.dirty)push()},20000)}
   finally{SY.busy=false;if(PAGE==='sup'&&MODE==='admin')drawSup()}}
@@ -656,7 +672,7 @@ async function pull(quiet){if(MODE!=='admin'||SY.busy)return;
     let changed=false;
     if(!S||(r.v!==S.rv&&!SY.dirty)){const first=!S;takeServer(r);changed=true;if(first)PAGE='rank'}
     else if(r.v!==S.rv&&SY.dirty){await push();return}
-    const n=applySv(SY.sv);saveLocal();if(n){schedPush();toast(`وصلت ${n} درجة جديدة من المشرفين ✓`,4000)}
+    const n=applySv(SY.sv);saveLocal();if(n){schedPush();toast(`تقييمات جديدة من المشرفين: ${n}، وهي بانتظار قرارك في الترتيب`,5000)}
     if(!quiet||n||changed||PAGE==='sup')render();}
   catch(e){SY.err='لا يوجد اتصال'}finally{if(PAGE==='sup')drawSup()}}
 const fmtT=ms=>ms?new Date(ms).toLocaleString('ar-SA',{hour:'numeric',minute:'2-digit',day:'numeric',month:'numeric'}):'—';
