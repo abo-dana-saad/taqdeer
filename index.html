@@ -272,6 +272,7 @@ const toast=(t,ms=2600)=>{const e=$('toast');e.textContent=t;e.hidden=false;clea
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذّر الحفظ في الجهاز')}};
 const save=()=>{saveLocal();if(MODE==='admin')schedPush()};
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(S&&S.quotaOff){S.qopen=Object.fromEntries(S.depts.map(d=>[d,[true,true]]));delete S.quotaOff}
 const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
 const r2=x=>Math.round(x*100)/100;
 
@@ -635,7 +636,7 @@ function applySv(sv){if(!S)return 0;S.sv=S.sv||{};S.svSeen=S.svSeen||{};let n=0;
 function takeServer(d){const sv=S&&S.sv,seen=S&&S.svSeen;S=d.state;S.rv=d.v;if(!S.sv&&sv)S.sv=sv;if(!S.svSeen&&seen)S.svSeen=seen}
 async function push(){if(MODE!=='admin'||!S)return;if(SY.busy){schedPush();return}SY.busy=true;
   try{const st=JSON.parse(JSON.stringify(S));try{const C=compute();st.fin={};C.rows.forEach(x=>{if(x.e&&!(x.n in st.fin))st.fin[x.n]=[x.sc===''||x.sc==null?'':+x.sc,x.g>=0?GR[x.g]:'']});
-      st.quota=S.quotaOff?null:Object.fromEntries(S.depts.map((d,i)=>[d,[C.plan[i].p[0],C.plan[i].p[1]]]))}catch(e){}
+      const QO=S.qopen||{};st.quota=Object.fromEntries(S.depts.map((d,i)=>[d,[0,1].map(g=>(QO[d]||[])[g]?999:C.plan[i].p[g])]))}catch(e){}
     const r=await gs({a:'ad_put',ak:AK,v:S.rv||0,state:st});
     if(r.ok){S.rv=r.v;SY.dirty=false;SY.links=r.links||SY.links;SY.err='';SY.last=Date.now();saveLocal()}
     else if(r.err==='conflict'){takeServer(r);SY.dirty=false;const n=applySv(r.sv||[]);SY.links=r.links||[];saveLocal();render();toast('حُدّثت البيانات من جهازك الآخر، ولم يُحفظ آخر تعديل أجريته هنا؛ فأعِده إن احتجت إليه'+(n?` · و${n} درجة جديدة من المشرفين`:''),7000);if(n)schedPush()}
@@ -669,19 +670,24 @@ function drawSup(){const box=$('supb');if(!box)return;
       <td><button class="btn ${show?'':'gh'}" data-sh="${i}" style="min-height:34px;padding:4px 10px" ${lock?'':'disabled title="اقفل التقييم أولًا"'}>${show?'👁 ظاهرة':'مخفية'}</button></td>
       <td style="white-space:nowrap"><button class="btn" data-ls="${i}" style="min-height:34px;padding:4px 12px">إرسال</button> <button class="ib" data-lc="${i}" title="نسخ" aria-label="نسخ">⧉</button> <button class="ib" data-lr="${i}" title="تغيير الرابط" aria-label="تغيير الرابط">↻</button></td></tr>`}).join('')}</tbody></table></div>`
       :`<p class="note">${SY.ready?'لا يوجد مديرون مقيّمون في القوائم.':'جارٍ التحميل…'}</p>`}
-    ${(()=>{if(!S||S.quotaOff)return'';const C=compute(),R0=S.ranges,gOf=v=>{if(v===''||v==null)return -1;for(let g=0;g<5;g++){const from=R0.from[g],to=g===0?R0.max:r2(R0.from[g-1]-0.01);if(v>=from&&v<=to)return g}return -1};
-      const out=[];S.depts.forEach((d,i)=>[0,1].forEach(g=>{const n=S.emps.filter(e=>e.d===d&&gOf(svScore(e.n))===g).length,cap=C.plan[i].p[g];if(n>cap)out.push(`«${GR[g]}» في ${esc(d)}: ${n} والحد ${cap}`)}));
+    ${(()=>{if(!S)return'';const QO=S.qopen||{},C=compute(),R0=S.ranges,gOf=v=>{if(v===''||v==null)return -1;for(let g=0;g<5;g++){const from=R0.from[g],to=g===0?R0.max:r2(R0.from[g-1]-0.01);if(v>=from&&v<=to)return g}return -1};
+      const out=[];S.depts.forEach((d,i)=>[0,1].forEach(g=>{if((QO[d]||[])[g])return;const n=S.emps.filter(e=>e.d===d&&gOf(svScore(e.n))===g).length,cap=C.plan[i].p[g];if(n>cap)out.push(`«${GR[g]}» في ${esc(d)}: ${n} والحد ${cap}`)}));
       return out.length?`<p class="note" style="background:var(--exbg);color:var(--ex);padding:8px 10px;border-radius:10px">⚠ <b>درجات المشرفين تتجاوز خطة الإدارة:</b> ${out.join('؛ ')}. ولن يتمكن المشرف من إنهاء التقييم حتى يلتزم بالحد.</p>`:''})()}
     <p class="note">🔒 <b>إقفال</b>: يطّلع المشرف على درجاته دون أن يتمكن من تعديلها، وتبقى تعديلاتك ثابتة. · 👁 <b>إظهار النتيجة</b>: بعد الإقفال، يطّلع المشرف على التقدير النهائي المعتمد لموظفيه. · ↻ <b>تغيير الرابط</b>: يُلغي الرابط القديم ويُنشئ رابطًا جديدًا.</p></div>
-    <div class="card"><h2>الالتزام بخطة الإدارات</h2>
-    <label class="row" style="cursor:pointer;gap:10px"><input type="checkbox" id="qon" ${S&&S.quotaOff?'':'checked'} style="width:22px;height:22px;min-height:0">
-    <span><b>منع المشرفين من تجاوز خطة كل إدارة</b> في تقديري «ممتاز» و«جيد جدا»</span></label>
-    <p class="note">تُؤخذ الحصص من خطة كل إدارة في «اللوحة». فإذا كانت خطة إدارةٍ ممتازًا واحدًا وأعطاه أحد المشرفين لموظف منها، رفض النظام أي «ممتاز» آخر فيها. والحصة مشتركة بين جميع المشرفين في الإدارة نفسها، ولا ينطبق المنع على تعديلاتك أنت.</p></div>
+    <div class="card"><h2>حدود المشرفين لكل إدارة</h2>
+    <p class="note">🔒 <b>محدود</b>: لا يتجاوز المشرفون خطة الإدارة في «اللوحة». 🔓 <b>بلا حد</b>: يعطي المشرفون التقدير بلا قيد، ثم تضبط أنت التوزيع في الترتيب. والحد مشترك بين جميع مشرفي الإدارة، ولا ينطبق على تعديلاتك.</p>
+    <div class="row" style="margin-bottom:8px"><button class="btn gh" data-qall="0">🔒 تحديد الكل بالخطة</button><button class="btn gh" data-qall="1">🔓 إلغاء الحد للكل</button></div>
+    ${(()=>{if(!S)return'';const C=compute(),QO=S.qopen||{},R0=S.ranges,gOf=v=>{if(v===''||v==null)return -1;for(let g=0;g<5;g++){const from=R0.from[g],to=g===0?R0.max:r2(R0.from[g-1]-0.01);if(v>=from&&v<=to)return g}return -1};
+      return`<div class="tw"><table style="min-width:520px"><thead><tr><th>الإدارة</th><th>ممتاز<br><small>المشرفون / الخطة</small></th><th>جيد جدا<br><small>المشرفون / الخطة</small></th></tr></thead><tbody>${S.depts.map((d,i)=>`<tr><td class="l"><b>${esc(d)}</b></td>${[0,1].map(g=>{const op=!!(QO[d]||[])[g],n=S.emps.filter(e=>e.d===d&&gOf(svScore(e.n))===g).length,cap=C.plan[i].p[g],ov=!op&&n>cap;
+        return`<td style="white-space:nowrap"><b class="${ov?'bad':''}">${n}</b> / ${cap} <button class="btn ${op?'gh':''}" data-qd="${i}" data-qg="${g}" style="min-height:32px;padding:2px 10px;margin-inline-start:6px">${op?'🔓 بلا حد':'🔒 محدود'}</button>${ov?'<br><small class="bad">⚠ تجاوز</small>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`})()}</div>
     <div class="card"><h2>رابط الإدارة</h2><p class="note">افتحه في جوالك أو أي جهاز آخر لك لتظهر البيانات نفسها. <b class="bad">لا ترسله لأحد</b>؛ لأنه يمنح جميع الصلاحيات.</p>
     <button class="btn gh" id="admshare">إرسال رابط الإدارة لنفسي</button></div>
     <div class="card"><h2>إيقاف الربط في هذا الجهاز</h2><p class="note">يمسح رابط الإدارة والبيانات من هذا الجهاز فقط. البيانات في حسابك تبقى.</p><button class="btn dn" id="unlink">إيقاف الربط في هذا الجهاز</button></div>`;
 }
-document.addEventListener('change',e=>{if(e.target.id!=='qon')return;S.quotaOff=!e.target.checked;save();toast(S.quotaOff?'أُلغي منع تجاوز الخطة':'فُعّل منع تجاوز خطة الإدارات ✓')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qd],[data-qall]');if(!b||!S)return;S.qopen=S.qopen||{};
+  if(b.dataset.qall!=null){const op=b.dataset.qall==='1';S.depts.forEach(d=>S.qopen[d]=[op,op]);toast(op?'🔓 أُلغي الحد لجميع الإدارات':'🔒 حُدّدت جميع الإدارات وفق الخطة')}
+  else{const d=S.depts[+b.dataset.qd],g=+b.dataset.qg,a=S.qopen[d]||[false,false];a[g]=!a[g];S.qopen[d]=a;toast(`«${GR[g]}» في ${d}: ${a[g]?'🔓 بلا حد':'🔒 محدود بالخطة'}`)}
+  save();drawSup()});
 document.addEventListener('click',async e=>{const b=e.target.closest('#supb button');if(!b)return;
   if(b.id==='synow'){b.textContent='جارٍ…';if(SY.dirty)await push();await pull();return}
   if(b.id==='admshare'){shareLink('رابط إدارة التقديرات','رابط إدارة التقديرات (خاص – لا تشاركه)',APP+'#admin-'+AK);return}
@@ -698,6 +704,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#supb butt
     const r=await gs({a:'ad_relink',ak:AK,m}).catch(()=>({}));if(r.ok){SY.links=r.links;drawSup();toast('تغيّر الرابط ✓ أرسل الرابط الجديد إلى المشرف')}else toast('تعذّر تغيير الرابط')}});
 
 /* supervisor view */
+let SVSORT=false;try{SVSORT=localStorage.getItem('taqdeer-svsort')==='1'}catch(e){}
 const SVS={m:'',emps:[],ranges:null,done:false,lock:false,show:false,st:{},err:'',q:{}};
 const gOfScore=sc=>{if(sc===''||sc==null||!SVS.ranges)return -1;const R0=SVS.ranges;for(let g=0;g<5;g++){const from=R0.from[g],to=g===0?R0.max:r2(R0.from[g-1]-0.01);if(sc>=from&&sc<=to)return g}return -1};
 const svOver=()=>{const o=[];Object.entries(SVS.q||{}).forEach(([d,x])=>[0,1].forEach(g=>{if(x.used[g]>x.cap[g])o.push({d,g,used:x.used[g],cap:x.cap[g]})}));return o};
@@ -713,10 +720,10 @@ function renderSv(){$('nodata').hidden=true;$('tabs').style.display='none';$('sh
   b.innerHTML=`<div class="card"><h2>${esc(SVS.m)}</h2>
     ${SVS.lock?`<p class="note" style="background:var(--g1b);color:var(--g1);padding:8px 10px;border-radius:10px">🔒 <b>تم اعتماد التقييم.</b> يمكنك الاطلاع على الدرجات التي أدخلتها، والتعديل مقفل.${SVS.show?' ويظهر تحت كل موظف تقديره النهائي المعتمد.':''}</p>`:`<p class="note">اكتب درجة كل موظف من 0 إلى ${R0.max}. وتُحفظ الدرجة <b>تلقائيًا</b> بمجرد كتابتها والانتقال من الحقل.</p>`}
     <div class="sum5">${GR.map((g,i)=>{const to=i===0?R0.max:r2(R0.from[i-1]-0.01);return`<div class="c${i}"><b style="font-size:.95rem">${g}</b><small>${(+R0.from[i]).toFixed(2)} – ${(+to).toFixed(2)}</small></div>`}).join('')}</div>
-    ${Object.keys(SVS.q||{}).length&&!SVS.lock?`<div style="margin-top:10px"><p class="note" style="margin:0 0 6px"><b>الحصص المتاحة وفق خطة الإدارة</b> (مشتركة بين جميع مشرفي الإدارة):</p>${Object.entries(SVS.q).map(([d,o])=>`<div class="row" style="gap:6px;margin-bottom:4px"><span style="min-width:120px;font-weight:600">${esc(d)}</span>${[0,1].map(g=>{const left=o.cap[g]-o.used[g];return`<span class="chip ${left>0?'c'+g:'cx'}">${GR[g]}: ${o.used[g]} من ${o.cap[g]}${left>0?'':left<0?' — تجاوز الحد':' — مكتملة'}</span>`}).join('')}</div>`).join('')}</div>`:''}
+    ${Object.keys(SVS.q||{}).length&&!SVS.lock?`<div style="margin-top:10px"><p class="note" style="margin:0 0 6px"><b>الحصص المتاحة وفق خطة الإدارة</b> (مشتركة بين جميع مشرفي الإدارة):</p>${Object.entries(SVS.q).map(([d,o])=>`<div class="row" style="gap:6px;margin-bottom:4px"><span style="min-width:120px;font-weight:600">${esc(d)}</span>${[0,1].map(g=>{if(o.cap[g]>=999)return`<span class="chip c${g}">${GR[g]}: ${o.used[g]} — بلا حد</span>`;const left=o.cap[g]-o.used[g];return`<span class="chip ${left>0?'c'+g:'cx'}">${GR[g]}: ${o.used[g]} من ${o.cap[g]}${left>0?'':left<0?' — تجاوز الحد':' — مكتملة'}</span>`}).join('')}</div>`).join('')}</div>`:''}
     ${(()=>{const o=svOver();return o.length&&!SVS.lock?`<p class="note" style="background:var(--exbg);color:var(--ex);padding:8px 10px;border-radius:10px;margin-top:10px">⚠ <b>تجاوزت الحد المسموح:</b> ${o.map(x=>`«${GR[x.g]}» في ${esc(x.d)}: ${x.used} والحد ${x.cap}، فخفّض درجة ${x.used-x.cap} ${x.used-x.cap>1?'موظفين':'موظف'}`).join('؛ ')}. والموظفون المعنيّون مميّزون بإطار أحمر.</p>`:''})()}
     <p class="note" style="margin-top:10px">قيّمت <b class="${done===SVS.emps.length?'ok':''}">${done}</b> من ${SVS.emps.length}</p></div>
-    <div class="card">${SVS.emps.map((e,i)=>{const g=gOfScore(e.sc),st=SVS.st[e.n]||'';const ov=SVS.lock?-1:svIsOver(e);return`<div class="it${g>=0?' g'+g:''}${ov>=0?' err':''}" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(e.n)}</b>${ov>=0?`<span class="msg">⚠ يتجاوز حد «${GR[ov]}» في ${esc(e.d)}؛ خفّض الدرجة أو خفّض غيره</span>`:''}<small>${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>
+    <div class="card"><div class="row" style="margin-bottom:8px;justify-content:space-between"><b>الموظفون (${SVS.emps.length})</b><button class="btn gh" id="svsort" style="min-height:36px;padding:4px 12px">${SVSORT?'↺ الترتيب الأصلي':'⇅ ترتيب حسب الدرجة'}</button></div>${SVS.emps.map((e,i)=>({e,i})).sort((a,b)=>{if(!SVSORT)return a.i-b.i;const x=a.e.sc,y=b.e.sc,hx=x!==''&&x!=null,hy=y!==''&&y!=null;return hx&&hy?(y-x)||(a.i-b.i):hx?-1:hy?1:a.i-b.i}).map(({e,i})=>{const g=gOfScore(e.sc),st=SVS.st[e.n]||'';const ov=SVS.lock?-1:svIsOver(e);return`<div class="it${g>=0?' g'+g:''}${ov>=0?' err':''}" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(e.n)}</b>${ov>=0?`<span class="msg">⚠ يتجاوز حد «${GR[ov]}» في ${esc(e.d)}؛ خفّض الدرجة أو خفّض غيره</span>`:''}<small>${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>
       ${SVS.show&&e.fin&&e.fin[1]?`<small style="color:var(--pri);font-weight:700">النتيجة النهائية: ${esc(e.fin[1])}${e.fin[0]!==''?' ('+(+e.fin[0]).toFixed(2)+')':''}</small>`:''}
       <small>${st==='s'?'جارٍ الحفظ…':st==='ok'?'<span class="ok">✓ محفوظ</span>':st==='x'?'<span class="bad">⚠ لم تُحفظ، أعد كتابتها</span>':''}</small></div>
       <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${R0.max}" value="${e.sc??''}" data-sv="${i}" aria-label="درجة ${esc(e.n)}"${SVS.lock?' disabled':''}><span class="chip ${g>=0?'c'+g:'cn'}" style="min-width:66px;justify-content:center">${g>=0?GR[g]:'—'}</span></div></div>`}).join('')||'<p class="note">لا يوجد موظفون مسجّلون باسمك.</p>'}</div>
@@ -729,6 +736,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset.sv;if(i==n
   try{const r=await gs({a:'sv_set',k:SK,n:emp.n,sc:v});SVS.st[emp.n]=r.ok?'ok':'x';if(r.q)SVS.q=r.q;
     if(r.err==='quota'){emp.sc=prev;SVS.st[emp.n]='';toast(`لا يمكن: اكتملت حصة «${GR[r.g]}» في ${r.d} (${r.cap})، وفق خطة الإدارة`,6000)}else if(r.err==='locked'){toast('التقييم مقفل من الإدارة',4000);loadSv();return}else if(!r.ok)toast(r.err==='auth'?'الرابط غير صالح':'لم تُحفظ الدرجة')}catch(x){SVS.st[emp.n]='x';toast('لا يوجد اتصال — لم تُحفظ الدرجة')}
   const y2=scrollY,f=document.activeElement?.dataset?.sv;renderSv();scrollTo(0,y2);if(f!=null)document.querySelector(`[data-sv="${f}"]`)?.focus()});
+document.addEventListener('click',e=>{if(e.target.id!=='svsort')return;SVSORT=!SVSORT;try{localStorage.setItem('taqdeer-svsort',SVSORT?'1':'0')}catch(x){}renderSv()});
 document.addEventListener('click',async e=>{if(e.target.id!=='svdone')return;const d=!SVS.done;try{const r=await gs({a:'sv_done',k:SK,done:d});if(r.q)SVS.q=r.q;if(r.err==='over'){renderSv();toast(`لا يمكن إنهاء التقييم: تجاوزت حد «${GR[r.g]}» في ${r.d}`,6000);return}if(r.ok){SVS.done=d;renderSv();toast(d?'شكرًا لك ✓ أُبلغت الإدارة بإنهاء التقييم':'يمكنك التعديل الآن')}}catch(x){toast('لا يوجد اتصال')}});
 if(MODE==='sv'){try{const mf={name:'تقييم الموظفين',short_name:'التقييم',id:'/taqdeer/?sv',start_url:APP+'#s-'+SK,scope:APP,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f4f1',theme_color:'#0e5a3d',
   icons:[{src:APP+'icon-192.png',sizes:'192x192',type:'image/png'},{src:APP+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
