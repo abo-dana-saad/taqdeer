@@ -166,7 +166,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
       <select id="fm" aria-label="المدير المقيّم"></select>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn gh" id="radd">+ موظف جديد</button><button class="btn gh" id="rsort">ترتيب حسب الدرجة</button></div>
-    <p class="note">غيّر التقدير من القائمة الملونة، أو اضغط على الاسم لاختيار موظف آخر لهذه الخانة، واكتب الدرجة في الحقل المخصص، واضغط ⋮ لتعديل بيانات الموظف أو حذفه أو نقله إلى خانة محددة. عدد خانات كل تقدير ثابت وفق النسب، فإذا رُفع موظف إلى تقدير أعلى نزل آخرُ موظف في ذلك التقدير.</p>
+    <p class="note">غيّر التقدير من القائمة الملونة، أو اضغط على الاسم لاختيار موظف آخر لهذه الخانة، واكتب الدرجة في الحقل المخصص، واضغط ⋮ لتعديل بيانات الموظف أو حذفه أو نقله إلى خانة محددة. وعند تغيير تقدير موظف ينتقل إلى خانة شاغرة في التقدير الجديد، وتصبح خانته السابقة شاغرة، ولا يتحرك غيره.</p>
     <div id="rlist"></div>
   </div>
   <div class="card" id="unr"></div>
@@ -371,17 +371,15 @@ function moveTo(from,to){to=Math.max(0,Math.min(S.rank.length-1,to));if(from===t
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.up)moveTo(+b.dataset.up,+b.dataset.up-1);else if(b.dataset.dn)moveTo(+b.dataset.dn,+b.dataset.dn+1);
   else if(b.dataset.mv){const i=+b.dataset.mv;MV=i;$('mdn').textContent=`${S.rank[i].n} — الخانة الحالية ${i+1} من ${S.rank.length}`;$('medit').hidden=!S.emps.some(e=>e.n===S.rank[i].n);$('mpos').value=i+1;$('mpos').max=S.rank.length;$('mdlg').classList.add('on');setTimeout(()=>$('mpos').select(),50)}});
-function moveToGrade(i,g){const{cnt,cum}=R.sl;if(!cnt[g])return;const st=g?cum[g-1]:0,en=cum[g]-1;if(i>=st&&i<=en)return;
-  const gOf=()=>new Map(S.rank.map((r,k)=>[r,gradeAt(k+1,R.sl.cum)])),before=gOf(),me=S.rank[i];moveTo(i,i<st?st:en);const after=gOf();
-  const has=r=>r.s!==''&&r.s!=null,fits=(r,v)=>{const Q=rngOf(v);return r.s>=Q.from&&r.s<=Q.to};
-  // the chosen employee: top score of the new grade (unless the current score already fits)
-  if(!has(me)||!fits(me,g))me.s=rngOf(g).to;
-  // employees pushed into another grade: adjust only if their score no longer fits
-  const ch=[];[...after].forEach(([r,v])=>{const b=before.get(r);if(r===me||b===v||!r.n)return;let t='';
-    if(v>=0&&has(r)&&!fits(r,v)){r.s=v>b?rngOf(v).to:rngOf(v).from;t=` (درجته ${(+r.s).toFixed(2)})`}
-    ch.push(`${r.n} ← ${v>=0?GR[v]:'خارج'}${t}`)});
-  save();render();
-  toast(`أصبح تقدير ${me.n}: ${GR[g]} بدرجة ${(+me.s).toFixed(2)}`+(ch.length?` — وتغيّر تبعًا لذلك تقدير: ${ch.join('، ')}`:''),7000)}
+function moveToGrade(i,g,sc){const{cnt,cum}=R.sl;if(!cnt[g])return false;const st=g?cum[g-1]:0,en=cum[g]-1;if(i>=st&&i<=en)return false;
+  // move into the first vacant slot of the target grade; the old slot becomes vacant (nobody shifts)
+  let t=-1;for(let k=st;k<=en;k++){if(!S.rank[k]||!S.rank[k].n){t=k;break}}
+  if(t<0){toast(`لا توجد خانة شاغرة في «${GR[g]}». أخرج موظفًا منها أولًا، أو اضغط على اسم موظف فيها لتبديلهما`,7000);render();return false}
+  while(S.rank.length<=t)S.rank.push({n:'',s:''});
+  const me=S.rank[i],Q=rngOf(g);if(sc!=null)me.s=sc;
+  if(me.s===''||me.s==null||me.s<Q.from||me.s>Q.to)me.s=Q.to;
+  S.rank[t]=me;S.rank[i]={n:'',s:''};HL=t+1;save();render();
+  toast(`نُقل ${me.n} إلى «${GR[g]}» في الخانة ${t+1} بدرجة ${(+me.s).toFixed(2)}، وأصبحت خانته السابقة (${i+1}) شاغرة`,6500);return true}
 $('rlist').addEventListener('change',e=>{if(e.target.dataset.gs!=null){moveToGrade(+e.target.dataset.gs,+e.target.value);return}});
 $('rstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='svonly'){SVONLY=!SVONLY;drawRank();return}
@@ -391,8 +389,8 @@ $('rstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('rlist').addEventListener('click',e=>{const a=e.target.closest('[data-sva],[data-svk]');if(a){
     const i=+(a.dataset.sva??a.dataset.svk),r=S.rank[i];
     if(a.dataset.svk!=null){svAck(r.n);save();render();toast('أُبقي تقييمك ✓');return}
-    const v=+S.sv[r.n],g=scGrade(v),cur=gradeAt(i+1,R.sl.cum);svAck(r.n);r.s=v;
-    if(g>=0&&g!==cur)moveToGrade(i,g);else{save();render();toast('اعتُمد تقييم المشرف ✓')}return}});
+    const v=+S.sv[r.n],g=scGrade(v),cur=gradeAt(i+1,R.sl.cum);
+    if(g>=0&&g!==cur){if(moveToGrade(i,g,v)){svAck(r.n);save()}}else{svAck(r.n);r.s=v;save();render();toast('اعتُمد تقييم المشرف ✓')}return}});
 $('rlist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;
   if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';toast('اضغط ✕ مرة أخرى لحذف الخانة، وسيصعد من تحتها خانة واحدة');return}
   S.rank.splice(+d.dataset.del,1);save();render();toast('حُذفت الخانة الشاغرة')});
