@@ -78,10 +78,21 @@ nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,t
 .pos small{display:block;font-size:.62rem;color:var(--mut);font-weight:600}
 .nm{min-width:0}.nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm small{color:var(--mut);font-size:.78rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nm .msg{color:var(--ex);font-size:.76rem;white-space:normal}.nm .msg.w{color:var(--warn)}
+.nm .msg{display:block;color:var(--ex);font-size:.76rem;white-space:normal}.nm .msg.w{color:var(--warn)}
 .act{display:flex;gap:4px;align-items:center}
 .sc{width:68px!important;min-height:36px!important;padding:4px 6px!important;text-align:center;font-weight:700}
 .dragging{opacity:.5}
+.nmb{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;max-width:100%;font-weight:700}
+.nmb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmb::after{content:"▾";color:var(--mut);font-size:.8rem}
+.nmb:focus-visible{outline:2px solid var(--gold);border-radius:6px}
+.gsel{width:auto!important;min-height:34px!important;padding:2px 8px!important;border-radius:999px!important;font-weight:700;font-size:.82rem;border:1px solid transparent!important;cursor:pointer}
+.gsel.c0{background:var(--g0b);color:var(--g0)}.gsel.c1{background:var(--g1b);color:var(--g1)}.gsel.c2{background:var(--g2b);color:var(--g2)}.gsel.c3{background:var(--g3b);color:var(--g3)}.gsel.c4{background:var(--g4b);color:var(--g4)}.gsel.cx{background:var(--exbg);color:var(--ex)}
+.fix{all:unset;cursor:pointer;color:var(--pri);font-weight:700;font-size:.76rem;text-decoration:underline;margin-inline-start:6px}
+.plist{display:grid;gap:4px;max-height:52vh;overflow:auto;margin-top:8px}
+.plist button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--bd);border-radius:10px}
+.plist button:hover,.plist button:focus-visible{border-color:var(--gold);background:var(--goldbg)}
+.plist small{color:var(--mut);white-space:nowrap}
 .drop-before{box-shadow:inset 0 3px 0 var(--gold)}
 .tw{overflow:auto;border:1px solid var(--bd);border-radius:12px}
 table{border-collapse:collapse;width:100%;min-width:640px}
@@ -92,7 +103,7 @@ td.l{text-align:start}
 td .pl{width:56px;min-height:32px;padding:2px 4px;text-align:center;font-weight:700}
 td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .ok{color:var(--ok);font-weight:700}.bad{color:var(--ex);font-weight:700}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:#17271f;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-weight:600;max-width:90vw;box-shadow:var(--sh);transition:opacity .3s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:#17271f;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-weight:600;width:max-content;max-width:min(560px,92vw);box-shadow:var(--sh);transition:opacity .3s;line-height:1.6}
 .toast[hidden]{display:none}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
 .dlg.on{display:flex}.dlg .card{width:min(460px,100%);max-height:90vh;overflow:auto;margin:0}
@@ -104,7 +115,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .sum5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .sum5 div{border-radius:12px;padding:8px 6px;text-align:center}
 .sum5 b{display:block;font-size:1.2rem}.sum5 small{font-size:.72rem;display:block}
-@media(max-width:640px){.sum5{gap:4px}.sum5 div{padding:6px 2px}.sum5 b{font-size:1.05rem}.sum5 small{font-size:.66rem}.hin h1{font-size:1.15rem}.it{grid-template-columns:auto 1fr}.it .act{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}.it .act .chip{margin-inline-end:auto;order:-1}}
+@media(max-width:640px){.sum5{gap:4px}.sum5 div{padding:6px 2px}.sum5 b{font-size:1.05rem}.sum5 small{font-size:.66rem}.hin h1{font-size:1.15rem}.it{grid-template-columns:auto 1fr}.it .act{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}.it .act .gsel{margin-inline-end:auto;order:-1}}
 </style>
 </head>
 <body>
@@ -141,7 +152,8 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
       <select id="fs" aria-label="القسم"></select>
       <select id="fm" aria-label="المدير المقيّم"></select>
     </div>
-    <p class="note">اسحب الرقم أو استخدم ⬆⬇ لتغيير الترتيب. مكان الموظف يحدد تقديره. اكتب الدرجة في الخانة.</p>
+    <div class="row" style="margin-top:10px"><button class="btn gh" id="radd">+ موظف جديد</button><button class="btn gh" id="rsort">ترتيب حسب الدرجة</button></div>
+    <p class="note">غيّر التقدير من القائمة الملونة، أو اضغط الاسم لتختار موظف آخر لهذه الخانة. اكتب الدرجة في الخانة. عدد خانات كل تقدير ثابت حسب النسب، فإذا رفعت موظف ينزل آخر واحد في ذاك التقدير.</p>
     <div id="rlist"></div>
   </div>
   <div class="card" id="unr"></div>
@@ -222,6 +234,14 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
   <div class="row" style="margin-top:10px"><button class="btn" id="mok">نقل</button><button class="btn gh" id="mcancel">إلغاء</button><button class="btn dn" id="mrem" style="margin-inline-start:auto">إخراج من الترتيب</button></div>
 </div></div>
 
+<div class="dlg" id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pdt"><div class="card">
+  <h2 id="pdt">اختيار موظف</h2>
+  <p class="note">اختر الموظف لهذه الخانة. إذا كان في خانة ثانية يتبادلون الأماكن.</p>
+  <input id="pq" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم">
+  <div class="plist" id="plist"></div>
+  <button class="btn gh" id="pcancel" style="width:100%;margin-top:10px">إلغاء</button>
+</div></div>
+
 <div class="dlg" id="idlg" role="dialog" aria-modal="true" aria-labelledby="ittl"><div class="card">
   <h2 id="ittl">تثبيت التطبيق</h2><ol id="isteps" class="note"></ol><button class="btn" id="ix" style="width:100%">تم</button>
 </div></div>
@@ -269,7 +289,7 @@ function compute(){
     if(!x.e)x.msg.push('غير موجود في قائمة الموظفين');
     if((cnt.get(x.n)||0)>1)x.msg.push('مكرر في الترتيب');
     if(x.g<0)x.msg.push('خارج عدد الخانات');
-    if(x.g>=0&&x.sc!==''&&x.sc!=null){const R=rngOf(x.g);if(x.sc<R.from||x.sc>R.to)x.msg.push(`الدرجة ${(+x.sc).toFixed(2)} لا تناسب ${GR[x.g]} (من ${R.from.toFixed(2)} إلى ${R.to.toFixed(2)})`)}
+    if(x.g>=0&&x.sc!==''&&x.sc!=null){const R=rngOf(x.g);if(x.sc<R.from||x.sc>R.to){x.msg.push(`الدرجة ${(+x.sc).toFixed(2)} لا تناسب ${GR[x.g]} (من ${R.from.toFixed(2)} إلى ${R.to.toFixed(2)})`);const f=GR.findIndex((_,k)=>{const Q=rngOf(k);return sl.cnt[k]>0&&x.sc>=Q.from&&x.sc<=Q.to});if(f>=0&&f!==x.g)x.fit=f}}
     if(x.g>=0&&x.di>=0){run[x.di][x.g]++;const pl=plan[x.di].p[x.g];if(run[x.di][x.g]>pl)x.warn.push(`تجاوز خطة ${S.depts[x.di]} في ${GR[x.g]} (${run[x.di][x.g]} من ${pl})`)}
     x.final=x.msg.length?'خطأ':((x.sc===''||x.sc==null)?'':GR[x.g]);
   });
@@ -306,9 +326,9 @@ function drawRank(){
     const e=x.e,cls=x.msg.length?'err':(x.warn.length?'wrn':'');
     h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
       <div class="pos" data-drag="${x.pos-1}" title="اسحب لتغيير الترتيب">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
-      <div class="nm"><b>${esc(x.n)}</b><small>${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}</div>
+      <div class="nm"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button><small>${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}</div>
       <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${S.ranges.max}" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
-      <span class="chip ${x.final==='خطأ'?'cx':x.final?'c'+x.g:'cn'}">${x.final||'—'}</span>
+      <select class="gsel ${x.g>=0?'c'+x.g:'cx'}" data-gs="${x.pos-1}" aria-label="تقدير ${esc(x.n)}">${x.g<0?'<option selected>خارج الخانات</option>':''}${GR.map((g,k)=>`<option value="${k}"${k===x.g?' selected':''}${sl.cnt[k]?'':' disabled'}>${g}</option>`).join('')}</select>
       <button class="ib" data-up="${x.pos-1}" ${x.pos===1?'disabled':''} aria-label="أعلى">⬆</button><button class="ib" data-dn="${x.pos-1}" ${x.pos===rows.length?'disabled':''} aria-label="أسفل">⬇</button><button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
   $('rlist').innerHTML=h||'<p class="note">لا نتائج.</p>';
   const un2=S.emps.filter((e,i)=>R.est[i].st==='غير مُدرج في الترتيب');
@@ -319,6 +339,26 @@ function moveTo(from,to){to=Math.max(0,Math.min(S.rank.length-1,to));if(from===t
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.up)moveTo(+b.dataset.up,+b.dataset.up-1);else if(b.dataset.dn)moveTo(+b.dataset.dn,+b.dataset.dn+1);
   else if(b.dataset.mv){const i=+b.dataset.mv;MV=i;$('mdn').textContent=`${S.rank[i].n} — الخانة الحالية ${i+1} من ${S.rank.length}`;$('mpos').value=i+1;$('mpos').max=S.rank.length;$('mdlg').classList.add('on');setTimeout(()=>$('mpos').select(),50)}});
+function moveToGrade(i,g){const{cnt,cum}=R.sl;if(!cnt[g])return;const st=g?cum[g-1]:0,en=cum[g]-1;if(i>=st&&i<=en)return;
+  const gOf=()=>new Map(S.rank.map((r,k)=>[r,gradeAt(k+1,R.sl.cum)])),before=gOf(),me=S.rank[i];moveTo(i,i<st?st:en);const after=gOf();
+  const ch=[...after].filter(([r,v])=>r!==me&&before.get(r)!==v).map(([r,v])=>`${r.n} ← ${v>=0?GR[v]:'خارج'}`);
+  toast(`صار ${me.n}: ${GR[g]}`+(ch.length?` — وتغيّر تبعًا لذلك: ${ch.join('، ')}`:''),6000)}
+$('rlist').addEventListener('change',e=>{if(e.target.dataset.gs!=null){moveToGrade(+e.target.dataset.gs,+e.target.value);return}});
+$('rlist').addEventListener('click',e=>{const f=e.target.closest('[data-fix]');if(f){moveToGrade(+f.dataset.fix,+f.dataset.g);return}
+  const pk=e.target.closest('[data-pick]');if(pk)openPick(+pk.dataset.pick)});
+let PK=null;
+function openPick(i){PK=i;$('pdt').textContent=`الخانة ${i+1} — ${S.rank[i].n}`;$('pq').value='';drawPick();$('pdlg').classList.add('on');setTimeout(()=>$('pq').focus(),50)}
+function drawPick(){const q=norm($('pq').value),pos=new Map();S.rank.forEach((r,k)=>{if(!pos.has(r.n))pos.set(r.n,k)});const cum=R.sl.cum;
+  $('plist').innerHTML=S.emps.filter(e=>!q||e.n.includes(q)).map(e=>{const k=pos.get(e.n),g=k!=null?gradeAt(k+1,cum):-1;
+    return`<button data-pn="${esc(e.n)}"${k===PK?' disabled style="opacity:.5"':''}><span><b>${esc(e.n)}</b><br><small>${esc(e.d)}</small></span><small>${k==null?'غير مُدرج':`خانة ${k+1}${g>=0?' · '+GR[g]:''}`}</small></button>`}).join('')||'<p class="note">لا نتائج.</p>'}
+$('pq').addEventListener('input',drawPick);$('pcancel').addEventListener('click',()=>$('pdlg').classList.remove('on'));
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(!b||b.disabled)return;const n=b.dataset.pn,j=S.rank.findIndex(r=>r.n===n),i=PK,old=S.rank[i];
+  if(j>=0){S.rank[i]=S.rank[j];S.rank[j]=old;toast(`تبادل الخانات: ${n} ↔ ${old.n}`,4000)}else{S.rank[i]={n,s:''};toast(`${n} في الخانة ${i+1}، و${old.n} صار غير مُدرج`,4500)}
+  $('pdlg').classList.remove('on');HL=i+1;save();render()});
+$('rsort').addEventListener('click',()=>{const b=$('rsort');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة'},4000);return}
+  delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة';const has=x=>x.s!==''&&x.s!=null;
+  S.rank=S.rank.map((r,k)=>({r,k})).sort((a,b)=>has(a.r)&&has(b.r)?(b.r.s-a.r.s)||(a.k-b.k):has(a.r)?-1:has(b.r)?1:a.k-b.k).map(o=>o.r);save();render();toast('رُتّب الموظفون من الأعلى درجة، والتعادل يبقى على ترتيبه السابق',4000)});
+$('radd').addEventListener('click',()=>{if(S.emps.length>=MAXE){toast('الحد 200 موظف كما في الإكسل');return}openEmp(null)});
 $('rlist').addEventListener('change',e=>{const i=e.target.dataset.sc;if(i==null)return;const v=e.target.value.trim();
   if(v===''){S.rank[+i].s=''}else{const n=r2(+v);if(!(n>=0&&n<=S.ranges.max)){toast(`الدرجة بين 0 و ${S.ranges.max}`);e.target.value=S.rank[+i].s??'';return}S.rank[+i].s=n}
   save();const y=window.scrollY;render();window.scrollTo(0,y);
@@ -384,8 +424,8 @@ $('ecancel').addEventListener('click',()=>$('edlg').classList.remove('on'));
 $('esave').addEventListener('click',()=>{const n=norm($('en').value);if(n.length<3){$('emsg').textContent='اكتب الاسم';return}
   if(S.emps.some((x,k)=>x.n===n&&k!==EI)){$('emsg').textContent='الاسم موجود مسبقًا';return}
   const rec={n,t:$('et').value,d:$('edp').value,s:$('es').value,m:$('em').value};
-  if(EI==null){S.emps.push({...rec,o:null})}else{const old=S.emps[EI].n;Object.assign(S.emps[EI],rec);if(old!==n)S.rank.forEach(r=>{if(r.n===old)r.n=n})}
-  $('edlg').classList.remove('on');save();render();toast('تم الحفظ ✓')});
+  if(EI==null){S.emps.push({...rec,o:null});if(S.rank.length<MAXR){S.rank.push({n,s:''});HL=S.rank.length}}else{const old=S.emps[EI].n;Object.assign(S.emps[EI],rec);if(old!==n)S.rank.forEach(r=>{if(r.n===old)r.n=n})}
+  $('edlg').classList.remove('on');save();render();toast(EI==null?'أُضيف ✓ في آخر الترتيب — اختر تقديره من القائمة الملونة':'تم الحفظ ✓',4000)});
 $('edel').addEventListener('click',()=>{const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';
   const e=S.emps[EI];if(e.o)S.deleted.push(e.o);S.emps.splice(EI,1);S.rank=S.rank.filter(r=>r.n!==e.n);$('edlg').classList.remove('on');save();render();toast('حُذف الموظف')});
 
