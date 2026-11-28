@@ -79,7 +79,7 @@ nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,t
 .band .chip{font-size:.85rem;padding:4px 14px}
 .it.wrn{outline:2px dashed #d9a520;outline-offset:-1px}
 .it.hl{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,transparent)}
-.pos{width:42px;text-align:center;font-weight:800;color:var(--pri);font-size:1.05rem;cursor:grab;user-select:none;touch-action:none}
+.pos{width:42px;text-align:center;font-weight:800;color:var(--pri);font-size:1.05rem;user-select:none}
 .pos small{display:block;font-size:.62rem;color:var(--mut);font-weight:600}
 .nm{min-width:0}.nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm small{color:var(--mut);font-size:.78rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -352,11 +352,11 @@ function drawRank(){
       <div class="act"><button class="btn" data-pick="${x.pos-1}" style="min-height:36px;padding:4px 12px">اختيار موظف</button><button class="ib" data-del="${x.pos-1}" title="حذف الخانة" aria-label="حذف الخانة">✕</button></div></div>`;return}
     const e=x.e,cls=(x.g>=0?'g'+x.g+' ':'')+(x.msg.length?'err':(x.warn.length?'wrn':''))+(svPend(x)?' pend':'');
     h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
-      <div class="pos" data-drag="${x.pos-1}" title="اسحب لتغيير الترتيب">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
+      <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
       <div class="nm"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button><small>${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}${(()=>{const d=svPend(x);if(!d)return'';return`<span class="msg svp">📝 المشرف قيّمه: <b>${d.sg>=0?GR[d.sg]:'—'}</b> بدرجة <b>${d.v.toFixed(2)}</b><span class="bt"><button class="y" data-sva="${x.pos-1}">انقله</button><button class="k" data-svk="${x.pos-1}">اتركه كما هو</button></span></span>`})()}</div>
       <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${S.ranges.max}" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
       <select class="gsel ${x.g>=0?'c'+x.g:'cx'}" data-gs="${x.pos-1}" aria-label="تقدير ${esc(x.n)}">${x.g<0?'<option selected>خارج الخانات</option>':''}${GR.map((g,k)=>`<option value="${k}"${k===x.g?' selected':''}${sl.cnt[k]?'':' disabled'}>${g}</option>`).join('')}</select>
-      <button class="ib" data-up="${x.pos-1}" ${x.pos===1?'disabled':''} aria-label="أعلى">⬆</button><button class="ib" data-dn="${x.pos-1}" ${x.pos===rows.length?'disabled':''} aria-label="أسفل">⬇</button><button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
+      <button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
   $('rlist').innerHTML=h||'<p class="note">لا نتائج.</p>';
   const un2=S.emps.filter((e,i)=>R.est[i].st==='غير مُدرج في الترتيب');
   $('unr').innerHTML=`<h2>غير مُدرجين في الترتيب (${un2.length})</h2>`+(un2.length?`<p class="note">أضفهم لنهاية الترتيب ثم انقلهم إلى مكانهم.</p>`+un2.map(e=>`<div class="it"><div class="pos">+</div><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.m].filter(Boolean).join(' · '))}</small></div><div class="act"><button class="ib" data-ue="${esc(e.n)}" aria-label="تعديل">✎</button><button class="btn gh" data-add="${esc(e.n)}">إضافة للترتيب</button></div></div>`).join('')+(un2.length>1?`<button class="btn" id="addall" style="margin-top:6px">إضافة الكل</button>`:''):'<p class="note ok">✓ جميع الموظفين في الترتيب.</p>');
