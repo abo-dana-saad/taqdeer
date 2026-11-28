@@ -128,7 +128,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 <body>
 <header class="hero"><div class="hin">
   <div><h1>توزيع تقديرات الموظفين</h1><p id="sub">البيانات محفوظة في هذا الجهاز فقط</p></div>
-  <div class="hb"><button class="pill-b" id="inst" hidden>تثبيت التطبيق</button><button class="pill-b" id="shr">مشاركة</button></div>
+  <div class="hb"><button class="pill-b" id="refr" hidden>↻ تحديث</button><button class="pill-b" id="inst" hidden>تثبيت التطبيق</button><button class="pill-b" id="shr">مشاركة</button></div>
 </div></header>
 
 <nav class="tabs" id="tabs">
@@ -769,6 +769,11 @@ $('akgo').addEventListener('click',()=>{const m=/#admin-([A-Za-z0-9]{16,64})/.ex
   try{localStorage.setItem(AK_KEY,m[1])}catch(e){}toast('تم الربط ✓ جارٍ تحميل بياناتك…');setTimeout(()=>location.replace(location.pathname),700)});
 if(MODE==='admin')$('linkbox').hidden=true;
 addEventListener('hashchange',()=>{if(/^#(admin|s)-/.test(location.hash))location.reload()});
+if(MODE!=='local')$('refr').hidden=false;
+$('refr').addEventListener('click',async()=>{const b=$('refr');if(b.disabled)return;b.disabled=true;b.textContent='↻ جارٍ التحديث…';
+  try{if(MODE==='sv'){const y=scrollY;await loadSv();scrollTo(0,y);toast(SVS.err?'تعذّر التحديث':'تم التحديث ✓')}
+    else{if(SY.dirty)await push();await pull();toast(SY.err?'تعذّر التحديث: '+SY.err:'تم التحديث ✓ وكل البيانات محدّثة')}}
+  finally{b.disabled=false;b.textContent='↻ تحديث'}});
 if(MODE==='admin'){pull(true);setInterval(()=>{if(document.visibilityState==='visible')pull(true)},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull(true);else if(SY.dirty)push()})}
 
