@@ -684,7 +684,7 @@ function drawSup(){const box=$('supb');if(!box)return;
   const scored=m=>cnt(m).filter(e=>{const v=svScore(e.n);return v!==''&&v!=null}).length;
   box.innerHTML=`<div class="card"><h2>روابط المشرفين</h2>
     <p class="note">أرسل إلى كل مشرف رابطه الخاص؛ فلا يرى إلا موظفيه، ويكتب درجاتهم فتصل إليك هنا وإلى الترتيب تلقائيًا. ولا تُرسل أرقام الهوية.</p>
-    <p class="note">${SY.err?`<span class="bad">⚠ ${esc(SY.err)}</span>`:`<span class="ok">✓ متصل</span>`} · آخر مزامنة: ${fmtT(SY.last)} ${SY.dirty?'· <span class="bad">تعديلات لم تُرسل بعد</span>':''} <button class="fix" id="synow">تحديث الآن</button></p>
+    <p class="note">${SY.err?`<span class="bad">⚠ ${esc(SY.err)}</span>`:`<span class="ok">✓ متصل</span>`} · آخر مزامنة: ${fmtT(SY.last)} ${SY.dirty?'· <span class="bad">تعديلات لم تُرسل بعد</span>':''}</p>
     ${L.length?`<div class="row" style="margin-bottom:8px"><button class="btn gh" data-all="1">🔒 إقفال الكل</button><button class="btn gh" data-all="0">🔓 فتح الكل</button></div>
     <div class="tw"><table><thead><tr><th>المدير المقيّم</th><th>الموظفون</th><th>قيّم</th><th>الحالة</th><th>آخر دخول</th><th>إقفال</th><th>إظهار النتيجة</th><th></th></tr></thead><tbody>${L.map(([m,k,done,seen,lock,show],i)=>{const c=cnt(m).length,s=scored(m);
       return`<tr><td class="l"><b>${esc(m)}</b></td><td>${c}</td><td class="${c&&s===c?'ok':''}">${s} من ${c}</td><td>${lock?'<span class="chip c1">مقفل 🔒</span>':done?'<span class="chip c0">أنهى ✓</span>':seen?'<span class="chip c2">جاري</span>':'<span class="chip cn">لم يفتح</span>'}</td><td>${fmtT(seen)}</td>
@@ -711,7 +711,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qd],[data-
   else{const d=S.depts[+b.dataset.qd],g=+b.dataset.qg,a=S.qopen[d]||[false,false];a[g]=!a[g];S.qopen[d]=a;toast(`«${GR[g]}» في ${d}: ${a[g]?'🔓 بلا حد':'🔒 محدود بالخطة'}`)}
   save();drawSup()});
 document.addEventListener('click',async e=>{const b=e.target.closest('#supb button');if(!b)return;
-  if(b.id==='synow'){b.textContent='جارٍ…';if(SY.dirty)await push();await pull();return}
   if(b.id==='admshare'){shareLink('رابط إدارة التقديرات','رابط إدارة التقديرات (خاص – لا تشاركه)',APP+'#admin-'+AK);return}
   if(b.id==='unlink'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}
     try{localStorage.removeItem(AK_KEY);localStorage.removeItem(KEY)}catch(x){}location.replace(location.pathname);return}
