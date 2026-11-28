@@ -138,6 +138,10 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
   <h2>ابدأ باستيراد ملف الإكسل</h2>
   <p class="note">اختر ملف التقديرات (xlsx). تُقرأ الأسماء والإدارات والترتيب والدرجات والنسب، وتُحفظ في هذا الجهاز فقط. أرقام الهوية لا تُقرأ ولا تُحفظ.</p>
   <label class="drop"><input type="file" accept=".xlsx" hidden class="impf"><b>اختيار ملف الإكسل</b><br><span class="note">أو اسحبه هنا</span></label>
+  <div id="linkbox" style="max-width:420px;margin:18px auto 0;border-top:1px solid var(--bd);padding-top:14px">
+    <p class="note" style="margin-top:0"><b>عندك رابط الإدارة؟</b> الصقه هنا عشان تظهر بياناتك من حسابك:</p>
+    <div class="row"><input id="aklink" placeholder="الصق رابط الإدارة هنا" aria-label="رابط الإدارة" style="flex:1;min-width:0"><button class="btn" id="akgo">ربط</button></div>
+  </div>
 </div>
 
 <section class="page" id="p-rank" hidden>
@@ -635,10 +639,11 @@ async function pull(quiet){if(MODE!=='admin'||SY.busy)return;
   try{const r=await gs({a:'ad_get',ak:AK});if(r.err){SY.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّرت المزامنة';return}
     SY.links=r.links||[];SY.sv=r.sv||[];SY.err='';SY.last=Date.now();SY.ready=true;
     if(!r.state){if(S)await push();render();return}
-    if(!S||(r.v!==S.rv&&!SY.dirty)){const first=!S;takeServer(r);if(first)PAGE='rank'}
+    let changed=false;
+    if(!S||(r.v!==S.rv&&!SY.dirty)){const first=!S;takeServer(r);changed=true;if(first)PAGE='rank'}
     else if(r.v!==S.rv&&SY.dirty){await push();return}
     const n=applySv(SY.sv);saveLocal();if(n){schedPush();toast(`وصلت ${n} درجة جديدة من المشرفين ✓`,4000)}
-    if(!quiet||n||PAGE==='sup')render();}
+    if(!quiet||n||changed||PAGE==='sup')render();}
   catch(e){SY.err='لا يوجد اتصال'}finally{if(PAGE==='sup')drawSup()}}
 const fmtT=ms=>ms?new Date(ms).toLocaleString('ar-SA',{hour:'numeric',minute:'2-digit',day:'numeric',month:'numeric'}):'—';
 async function shareLink(title,text,url){if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}
@@ -701,6 +706,10 @@ if(MODE==='sv'){try{const mf={name:'تقييم الموظفين',short_name:'ا�
   icons:[{src:APP+'icon-192.png',sizes:'192x192',type:'image/png'},{src:APP+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   document.querySelector('link[rel=manifest]').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
   loadSv()}
+$('akgo').addEventListener('click',()=>{const m=/#admin-([A-Za-z0-9]{16,64})/.exec($('aklink').value.trim());
+  if(!m){toast('هذا مو رابط الإدارة — انسخه كامل من الكمبيوتر');return}
+  try{localStorage.setItem(AK_KEY,m[1])}catch(e){}toast('تم الربط ✓ جارٍ تحميل بياناتك…');setTimeout(()=>location.replace(location.pathname),700)});
+if(MODE==='admin')$('linkbox').hidden=true;
 addEventListener('hashchange',()=>{if(/^#(admin|s)-/.test(location.hash))location.reload()});
 if(MODE==='admin'){pull(true);setInterval(()=>{if(document.visibilityState==='visible')pull(true)},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull(true);else if(SY.dirty)push()})}
