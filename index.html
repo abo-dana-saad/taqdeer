@@ -341,8 +341,15 @@ $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.mv){const i=+b.dataset.mv;MV=i;$('mdn').textContent=`${S.rank[i].n} — الخانة الحالية ${i+1} من ${S.rank.length}`;$('mpos').value=i+1;$('mpos').max=S.rank.length;$('mdlg').classList.add('on');setTimeout(()=>$('mpos').select(),50)}});
 function moveToGrade(i,g){const{cnt,cum}=R.sl;if(!cnt[g])return;const st=g?cum[g-1]:0,en=cum[g]-1;if(i>=st&&i<=en)return;
   const gOf=()=>new Map(S.rank.map((r,k)=>[r,gradeAt(k+1,R.sl.cum)])),before=gOf(),me=S.rank[i];moveTo(i,i<st?st:en);const after=gOf();
-  const ch=[...after].filter(([r,v])=>r!==me&&before.get(r)!==v).map(([r,v])=>`${r.n} ← ${v>=0?GR[v]:'خارج'}`);
-  toast(`صار ${me.n}: ${GR[g]}`+(ch.length?` — وتغيّر تبعًا لذلك: ${ch.join('، ')}`:''),6000)}
+  const has=r=>r.s!==''&&r.s!=null,fits=(r,v)=>{const Q=rngOf(v);return r.s>=Q.from&&r.s<=Q.to};
+  // the chosen employee: top score of the new grade (unless the current score already fits)
+  if(!has(me)||!fits(me,g))me.s=rngOf(g).to;
+  // employees pushed into another grade: adjust only if their score no longer fits
+  const ch=[];[...after].forEach(([r,v])=>{const b=before.get(r);if(r===me||b===v)return;let t='';
+    if(v>=0&&has(r)&&!fits(r,v)){r.s=v>b?rngOf(v).to:rngOf(v).from;t=` (درجته ${(+r.s).toFixed(2)})`}
+    ch.push(`${r.n} ← ${v>=0?GR[v]:'خارج'}${t}`)});
+  save();render();
+  toast(`صار ${me.n}: ${GR[g]} بدرجة ${(+me.s).toFixed(2)}`+(ch.length?` — وتغيّر تبعًا لذلك: ${ch.join('، ')}`:''),7000)}
 $('rlist').addEventListener('change',e=>{if(e.target.dataset.gs!=null){moveToGrade(+e.target.dataset.gs,+e.target.value);return}});
 $('rlist').addEventListener('click',e=>{const f=e.target.closest('[data-fix]');if(f){moveToGrade(+f.dataset.fix,+f.dataset.g);return}
   const pk=e.target.closest('[data-pick]');if(pk)openPick(+pk.dataset.pick)});
