@@ -132,7 +132,6 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 <nav class="tabs" id="tabs">
   <button data-p="rank" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>الترتيب</button>
   <button data-p="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>اللوحة</button>
-  <button data-p="emps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11a3 3 0 1 0-1-5.8M21.5 20a5.5 5.5 0 0 0-4-5.3"/></svg>الموظفون</button>
   <button data-p="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>القوائم</button>
   <button data-p="sup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>المشرفون</button>
   <button data-p="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3"/></svg>الإكسل</button>
@@ -163,7 +162,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
       <select id="fm" aria-label="المدير المقيّم"></select>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn gh" id="radd">+ موظف جديد</button><button class="btn gh" id="rsort">ترتيب حسب الدرجة</button></div>
-    <p class="note">غيّر التقدير من القائمة الملونة، أو اضغط على الاسم لاختيار موظف آخر لهذه الخانة، واكتب الدرجة في الحقل المخصص. عدد خانات كل تقدير ثابت وفق النسب، فإذا رُفع موظف إلى تقدير أعلى نزل آخرُ موظف في ذلك التقدير.</p>
+    <p class="note">غيّر التقدير من القائمة الملونة، أو اضغط على الاسم لاختيار موظف آخر لهذه الخانة، واكتب الدرجة في الحقل المخصص، واضغط ⋮ لتعديل بيانات الموظف أو حذفه أو نقله إلى خانة محددة. عدد خانات كل تقدير ثابت وفق النسب، فإذا رُفع موظف إلى تقدير أعلى نزل آخرُ موظف في ذلك التقدير.</p>
     <div id="rlist"></div>
   </div>
   <div class="card" id="unr"></div>
@@ -241,9 +240,10 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 </div></div>
 
 <div class="dlg" id="mdlg" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="card">
-  <h2 id="mdt">نقل إلى خانة</h2>
+  <h2 id="mdt">خيارات الموظف</h2>
   <p class="note" id="mdn"></p>
-  <input id="mpos" type="number" inputmode="numeric" min="1">
+  <button class="btn gh" id="medit" style="width:100%;margin-bottom:12px">✎ تعديل بيانات الموظف أو حذفه</button>
+  <label class="f">نقل إلى الخانة رقم<input id="mpos" type="number" inputmode="numeric" min="1"></label>
   <div class="row" style="margin-top:10px"><button class="btn" id="mok">نقل</button><button class="btn gh" id="mcancel">إلغاء</button><button class="btn dn" id="mrem" style="margin-inline-start:auto">إخراج من الترتيب</button></div>
 </div></div>
 
@@ -325,7 +325,7 @@ function render(){
 }
 function fillFilters(){
   const g=$('fg').value,d=$('fd').value,s=$('fs').value,m=$('fm').value;
-  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="x"${g==='x'?' selected':''}>بها خطأ أو تنبيه</option>`;
+  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="n"${g==='n'?' selected':''}>بلا درجة</option><option value="x"${g==='x'?' selected':''}>بها خطأ أو تنبيه</option>`;
   opts($('fd'),S.depts,'كل الإدارات',d);const secs=d?(S.sections[S.depts.indexOf(d)]||[]):[...new Set(S.sections.flat())];opts($('fs'),secs,'كل الأقسام',s);opts($('fm'),S.managers,'كل المديرين',m);
 }
 function drawRank(){
@@ -335,7 +335,7 @@ function drawRank(){
   $('rstat').innerHTML=`المُقيَّمون: <b>${S.emps.length-un}</b> من ${S.emps.length} · لم يُقيَّموا: <b class="${un?'bad':'ok'}">${un}</b> · أخطاء: <b class="${err?'bad':'ok'}">${err}</b> · تجاوز خطة: <b class="${wr?'bad':'ok'}">${wr}</b>`;
   const q=norm($('fq').value),fg=$('fg').value,fd=$('fd').value,fs=$('fs').value,fm=$('fm').value;
   const filt=!!(q||fg||fd||fs||fm);
-  const vis=rows.filter(x=>(!q||x.n.includes(q))&&(!fg||(fg==='x'?(x.msg.length||x.warn.length):String(x.g)===fg))&&(!fd||x.e?.d===fd)&&(!fs||x.e?.s===fs)&&(!fm||x.e?.m===fm));
+  const vis=rows.filter(x=>(!q||x.n.includes(q))&&(!fg||(fg==='x'?(x.msg.length||x.warn.length):fg==='n'?(x.sc===''||x.sc==null):String(x.g)===fg))&&(!fd||x.e?.d===fd)&&(!fs||x.e?.s===fs)&&(!fm||x.e?.m===fm));
   let h='',lastG=null;
   vis.forEach(x=>{
     if(!filt&&x.g!==lastG){lastG=x.g;const R0=x.g>=0?rngOf(x.g):null;h+=`<div class="band"><span class="chip ${x.g>=0?'c'+x.g:'cx'}">${x.g>=0?GR[x.g]:'خارج الخانات'}</span>${R0?`<small>الدرجة من ${R0.from.toFixed(2)} إلى ${R0.to.toFixed(2)}</small>`:''}</div>`}
@@ -348,13 +348,13 @@ function drawRank(){
       <button class="ib" data-up="${x.pos-1}" ${x.pos===1?'disabled':''} aria-label="أعلى">⬆</button><button class="ib" data-dn="${x.pos-1}" ${x.pos===rows.length?'disabled':''} aria-label="أسفل">⬇</button><button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
   $('rlist').innerHTML=h||'<p class="note">لا نتائج.</p>';
   const un2=S.emps.filter((e,i)=>R.est[i].st==='غير مُدرج في الترتيب');
-  $('unr').innerHTML=`<h2>غير مُدرجين في الترتيب (${un2.length})</h2>`+(un2.length?`<p class="note">أضفهم لنهاية الترتيب ثم انقلهم لمكانهم.</p>`+un2.map(e=>`<div class="it"><div class="pos">+</div><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.m].filter(Boolean).join(' · '))}</small></div><div class="act"><button class="btn gh" data-add="${esc(e.n)}">إضافة للترتيب</button></div></div>`).join('')+(un2.length>1?`<button class="btn" id="addall" style="margin-top:6px">إضافة الكل</button>`:''):'<p class="note ok">✓ جميع الموظفين في الترتيب.</p>');
+  $('unr').innerHTML=`<h2>غير مُدرجين في الترتيب (${un2.length})</h2>`+(un2.length?`<p class="note">أضفهم لنهاية الترتيب ثم انقلهم إلى مكانهم.</p>`+un2.map(e=>`<div class="it"><div class="pos">+</div><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.m].filter(Boolean).join(' · '))}</small></div><div class="act"><button class="ib" data-ue="${esc(e.n)}" aria-label="تعديل">✎</button><button class="btn gh" data-add="${esc(e.n)}">إضافة للترتيب</button></div></div>`).join('')+(un2.length>1?`<button class="btn" id="addall" style="margin-top:6px">إضافة الكل</button>`:''):'<p class="note ok">✓ جميع الموظفين في الترتيب.</p>');
   if(HL){const el=document.querySelector(`.it[data-i="${HL-1}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});HL=null}
 }
 function moveTo(from,to){to=Math.max(0,Math.min(S.rank.length-1,to));if(from===to)return;const [it]=S.rank.splice(from,1);S.rank.splice(to,0,it);HL=to+1;save();render()}
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.up)moveTo(+b.dataset.up,+b.dataset.up-1);else if(b.dataset.dn)moveTo(+b.dataset.dn,+b.dataset.dn+1);
-  else if(b.dataset.mv){const i=+b.dataset.mv;MV=i;$('mdn').textContent=`${S.rank[i].n} — الخانة الحالية ${i+1} من ${S.rank.length}`;$('mpos').value=i+1;$('mpos').max=S.rank.length;$('mdlg').classList.add('on');setTimeout(()=>$('mpos').select(),50)}});
+  else if(b.dataset.mv){const i=+b.dataset.mv;MV=i;$('mdn').textContent=`${S.rank[i].n} — الخانة الحالية ${i+1} من ${S.rank.length}`;$('medit').hidden=!S.emps.some(e=>e.n===S.rank[i].n);$('mpos').value=i+1;$('mpos').max=S.rank.length;$('mdlg').classList.add('on');setTimeout(()=>$('mpos').select(),50)}});
 function moveToGrade(i,g){const{cnt,cum}=R.sl;if(!cnt[g])return;const st=g?cum[g-1]:0,en=cum[g]-1;if(i>=st&&i<=en)return;
   const gOf=()=>new Map(S.rank.map((r,k)=>[r,gradeAt(k+1,R.sl.cum)])),before=gOf(),me=S.rank[i];moveTo(i,i<st?st:en);const after=gOf();
   const has=r=>r.s!==''&&r.s!=null,fits=(r,v)=>{const Q=rngOf(v);return r.s>=Q.from&&r.s<=Q.to};
@@ -389,9 +389,11 @@ $('rlist').addEventListener('change',e=>{const i=e.target.dataset.sc;if(i==null)
 let MV=null;
 $('mok').addEventListener('click',()=>{const p=parseInt($('mpos').value,10);if(!(p>=1&&p<=S.rank.length)){toast('رقم خانة غير صحيح');return}$('mdlg').classList.remove('on');moveTo(MV,p-1)});
 $('mcancel').addEventListener('click',()=>$('mdlg').classList.remove('on'));
+$('medit').addEventListener('click',()=>{const k=S.emps.findIndex(e=>e.n===S.rank[MV].n);$('mdlg').classList.remove('on');if(k<0){toast('هذا الاسم غير موجود في قائمة الموظفين');return}openEmp(k)});
 $('mrem').addEventListener('click',()=>{const b=$('mrem');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الإخراج';return}delete b.dataset.sure;b.textContent='إخراج من الترتيب';
   S.rank.splice(MV,1);$('mdlg').classList.remove('on');save();render();toast('أُخرج من الترتيب')});
 $('unr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ue){openEmp(S.emps.findIndex(x=>x.n===b.dataset.ue));return}
   if(b.id==='addall'){R.est.forEach((x,i)=>{if(x.st==='غير مُدرج في الترتيب'&&S.rank.length<MAXR)S.rank.push({n:S.emps[i].n,s:svScore(S.emps[i].n)})});save();render();return}
   if(b.dataset.add){if(S.rank.length>=MAXR){toast('الحد 200 خانة');return}S.rank.push({n:b.dataset.add,s:svScore(b.dataset.add)});HL=S.rank.length;save();render()}});
 ['fq','fg','fd','fs','fm'].forEach(id=>$(id).addEventListener(id==='fq'?'input':'change',()=>{if(id==='fd')$('fs').value='';drawRank()}));
