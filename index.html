@@ -89,7 +89,7 @@ nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,t
 .dragging{opacity:.5}
 .nm .nmrow{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}.nm .nmrow .nmb{min-width:0}.nm .nmrow .nmb span{white-space:normal}
 .nm small.info{white-space:normal;overflow:visible}
-.tb{display:inline-block;font-size:.7rem;margin-inline-end:4px;font-weight:700;padding:1px 8px;border-radius:999px;background:#fff;color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent)}
+.tb{display:inline-block;font-size:.72rem;margin-inline-end:4px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--tc);color:#fff;border:0}
 @media(min-width:900px){.it .nm{display:grid;grid-template-columns:minmax(240px,1.15fr) 1fr;column-gap:16px;align-items:center}.it .nm>*{grid-column:1/-1}.it .nm>.nmrow{grid-column:1;grid-row:1}.it .nm>.info{grid-column:2;grid-row:1;font-size:.82rem}}
 .it.slot{border:2px dashed var(--gc,var(--bd))!important;border-inline-start-width:6px!important;background:repeating-linear-gradient(135deg,#fff 0 10px,color-mix(in srgb,var(--gb,#eee) 80%,#fff) 10px 20px)!important}
 .it.slot .slotl{color:var(--ex)}.it.slot .nm small{white-space:normal}
@@ -372,7 +372,7 @@ function svPend(x){const v=svScore(x.n);if(v===''||v==null)return null;if(String
   const ts=(S.svTs||{})[x.n];if(ts&&(S.svAck||{})[x.n]===ts)return null;return{v:+v,sg:scGrade(+v)}}
 const svAck=n=>{S.svAck=S.svAck||{};S.svAck[n]=(S.svTs||{})[n]||1};
 let SVONLY=false;
-const TCOL=['#0e5a3d','#8a6a00','#2b6cb0','#b05a1a','#6b4fa0','#5f7067'];const tColor=t=>TCOL[Math.max(0,S.types.indexOf(t))%TCOL.length];
+const TCOL=['#13805a','#c27c0e','#2b6cb0','#8e44ad','#c0392b','#5f7067'];const tColor=t=>TCOL[Math.max(0,S.types.indexOf(t))%TCOL.length];
 function moveTo(from,to){to=Math.max(0,Math.min(S.rank.length-1,to));if(from===to)return;const [it]=S.rank.splice(from,1);S.rank.splice(to,0,it);HL=to+1;save();render()}
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.up||b.dataset.dn){const i=+(b.dataset.up??b.dataset.dn),t=b.dataset.up?i-1:i+1,cum=R.sl.cum,g1=gradeAt(i+1,cum),g2=gradeAt(t+1,cum);
