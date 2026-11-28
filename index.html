@@ -121,7 +121,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 <body>
 <header class="hero"><div class="hin">
   <div><h1>توزيع تقديرات الموظفين</h1><p id="sub">البيانات محفوظة في هذا الجهاز فقط</p></div>
-  <div class="hb"><button class="pill-b" id="inst" hidden>تثبيت التطبيق على الجوال</button><button class="pill-b" id="shr">مشاركة</button></div>
+  <div class="hb"><button class="pill-b" id="inst" hidden>تثبيت التطبيق</button><button class="pill-b" id="shr">مشاركة</button></div>
 </div></header>
 
 <nav class="tabs" id="tabs">
@@ -139,7 +139,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
   <p class="note">اختر ملف التقديرات (xlsx). تُقرأ الأسماء والإدارات والترتيب والدرجات والنسب، وتُحفظ في هذا الجهاز فقط. أرقام الهوية لا تُقرأ ولا تُحفظ.</p>
   <label class="drop"><input type="file" accept=".xlsx" hidden class="impf"><b>اختيار ملف الإكسل</b><br><span class="note">أو اسحبه هنا</span></label>
   <div id="linkbox" style="max-width:420px;margin:18px auto 0;border-top:1px solid var(--bd);padding-top:14px">
-    <p class="note" style="margin-top:0"><b>عندك رابط الإدارة؟</b> الصقه هنا عشان تظهر بياناتك من حسابك:</p>
+    <p class="note" style="margin-top:0"><b>عندك رابط الإدارة؟</b> الصقه هنا لتظهر بياناتك المحفوظة في حسابك:</p>
     <div class="row"><input id="aklink" placeholder="الصق رابط الإدارة هنا" aria-label="رابط الإدارة" style="flex:1;min-width:0"><button class="btn" id="akgo">ربط</button></div>
   </div>
 </div>
@@ -158,7 +158,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
       <select id="fm" aria-label="المدير المقيّم"></select>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn gh" id="radd">+ موظف جديد</button><button class="btn gh" id="rsort">ترتيب حسب الدرجة</button></div>
-    <p class="note">غيّر التقدير من القائمة الملونة، أو اضغط الاسم لتختار موظف آخر لهذه الخانة. اكتب الدرجة في الخانة. عدد خانات كل تقدير ثابت حسب النسب، فإذا رفعت موظف ينزل آخر واحد في ذاك التقدير.</p>
+    <p class="note">غيّر التقدير من القائمة الملونة، أو اضغط على الاسم لاختيار موظف آخر لهذه الخانة، واكتب الدرجة في الحقل المخصص. عدد خانات كل تقدير ثابت وفق النسب، فإذا رُفع موظف إلى تقدير أعلى نزل آخرُ موظف في ذلك التقدير.</p>
     <div id="rlist"></div>
   </div>
   <div class="card" id="unr"></div>
@@ -172,7 +172,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
   </div>
   <div class="card">
     <h2>الإدارات: الخطة والفعلي</h2>
-    <p class="note">الخانات الصفراء معدّلة يدويًا. امسح الرقم ليرجع تلقائيًا. «مرضي» و«غير مرضي» خطتهما = الفعلي.</p>
+    <p class="note">الخانات الصفراء معدّلة يدويًا، وامسح الرقم لإعادتها إلى الحساب التلقائي. «مرضي» و«غير مرضي» خطتهما = الفعلي.</p>
     <div class="tw"><table><thead><tr><th>الإدارة</th><th>الموظفون</th><th>ممتاز<br><small>خطة / فعلي</small></th><th>جيد جدا<br><small>خطة / فعلي</small></th><th>جيد<br><small>خطة / فعلي</small></th><th>مرضي</th><th>غير مرضي</th><th>التحقق</th><th>لم يُقيَّموا</th></tr></thead><tbody id="dtb"></tbody></table></div>
     <p class="note" id="dchk"></p>
   </div>
@@ -192,7 +192,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 </section>
 
 <section class="page" id="p-lists" hidden>
-  <div class="card"><h2>الإدارات</h2><p class="note">7 إدارات ثابتة كما في الإكسل، تقدر تعدّل أسماءها.</p><div class="lst" id="ldep"></div></div>
+  <div class="card"><h2>الإدارات</h2><p class="note">سبع إدارات ثابتة كما في ملف الإكسل، ويمكن تعديل أسمائها.</p><div class="lst" id="ldep"></div></div>
   <div class="card"><h2>أقسام كل إدارة</h2><select id="lsd"></select><div class="lst" id="lsec" style="margin-top:8px"></div><button class="btn gh" id="lsecadd" style="margin-top:8px">+ قسم</button><p class="note">حتى 12 قسمًا لكل إدارة.</p></div>
   <div class="card"><h2>المديرون المقيِّمون</h2><div class="lst" id="lman"></div><button class="btn gh" id="lmanadd" style="margin-top:8px">+ مدير</button><p class="note">حتى 10 مديرين.</p></div>
   <div class="card"><h2>أنواع الوظائف</h2><div class="lst" id="ltyp"></div><button class="btn gh" id="ltypadd" style="margin-top:8px">+ نوع</button></div>
@@ -205,13 +205,13 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 <section class="page" id="p-file" hidden>
   <div class="card">
     <h2>استيراد من الإكسل</h2>
-    <p class="note">إذا عدّلت في ملف الإكسل، استورده هنا لتتحدث بيانات التطبيق. يحل محل بيانات التطبيق الحالية في هذا الجهاز.</p>
+    <p class="note">إذا عدّلت ملف الإكسل فاستورده هنا لتحديث بيانات التطبيق، علمًا بأنه يحل محل البيانات الحالية.</p>
     <label class="btn gh" style="display:inline-flex;align-items:center"><input type="file" accept=".xlsx" hidden class="impf">استيراد ملف الإكسل</label>
     <p class="note" id="finfo"></p>
   </div>
   <div class="card">
     <h2>تحديث ملف الإكسل من التطبيق</h2>
-    <p class="note">اختر نفس ملف الإكسل (آخر نسخة عندك)، ويُنزَّل نسخة محدّثة بتعديلات التطبيق: الموظفون والترتيب والدرجات والنسب والخطط والقوائم. أرقام الهوية والمعادلات والحماية تبقى كما هي في الملف.</p>
+    <p class="note">اختر ملف الإكسل نفسه (أحدث نسخة لديك)، وستُنزَّل نسخة محدّثة بتعديلات التطبيق: الموظفين والترتيب والدرجات والنسب والخطط والقوائم. وتبقى أرقام الهوية والمعادلات والحماية كما هي في الملف.</p>
     <label class="btn" style="display:inline-flex;align-items:center"><input type="file" accept=".xlsx" hidden id="expf">اختيار الملف وتنزيل النسخة المحدّثة</label>
   </div>
   <div class="card">
@@ -244,7 +244,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 
 <div class="dlg" id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pdt"><div class="card">
   <h2 id="pdt">اختيار موظف</h2>
-  <p class="note">اختر الموظف لهذه الخانة. إذا كان في خانة ثانية يتبادلون الأماكن.</p>
+  <p class="note">اختر الموظف لهذه الخانة، وإن كان في خانة أخرى تبادلا المكانين.</p>
   <input id="pq" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم">
   <div class="plist" id="plist"></div>
   <button class="btn gh" id="pcancel" style="width:100%;margin-top:10px">إلغاء</button>
@@ -319,7 +319,7 @@ function render(){
 }
 function fillFilters(){
   const g=$('fg').value,d=$('fd').value,s=$('fs').value,m=$('fm').value;
-  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="x"${g==='x'?' selected':''}>فيها خطأ أو تنبيه</option>`;
+  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="x"${g==='x'?' selected':''}>بها خطأ أو تنبيه</option>`;
   opts($('fd'),S.depts,'كل الإدارات',d);const secs=d?(S.sections[S.depts.indexOf(d)]||[]):[...new Set(S.sections.flat())];opts($('fs'),secs,'كل الأقسام',s);opts($('fm'),S.managers,'كل المديرين',m);
 }
 function drawRank(){
@@ -359,7 +359,7 @@ function moveToGrade(i,g){const{cnt,cum}=R.sl;if(!cnt[g])return;const st=g?cum[g
     if(v>=0&&has(r)&&!fits(r,v)){r.s=v>b?rngOf(v).to:rngOf(v).from;t=` (درجته ${(+r.s).toFixed(2)})`}
     ch.push(`${r.n} ← ${v>=0?GR[v]:'خارج'}${t}`)});
   save();render();
-  toast(`صار ${me.n}: ${GR[g]} بدرجة ${(+me.s).toFixed(2)}`+(ch.length?` — وتغيّر تبعًا لذلك: ${ch.join('، ')}`:''),7000)}
+  toast(`أصبح تقدير ${me.n}: ${GR[g]} بدرجة ${(+me.s).toFixed(2)}`+(ch.length?` — وتغيّر تبعًا لذلك تقدير: ${ch.join('، ')}`:''),7000)}
 $('rlist').addEventListener('change',e=>{if(e.target.dataset.gs!=null){moveToGrade(+e.target.dataset.gs,+e.target.value);return}});
 $('rlist').addEventListener('click',e=>{const f=e.target.closest('[data-fix]');if(f){moveToGrade(+f.dataset.fix,+f.dataset.g);return}
   const pk=e.target.closest('[data-pick]');if(pk)openPick(+pk.dataset.pick)});
@@ -370,9 +370,9 @@ function drawPick(){const q=norm($('pq').value),pos=new Map();S.rank.forEach((r,
     return`<button data-pn="${esc(e.n)}"${k===PK?' disabled style="opacity:.5"':''}><span><b>${esc(e.n)}</b><br><small>${esc(e.d)}</small></span><small>${k==null?'غير مُدرج':`خانة ${k+1}${g>=0?' · '+GR[g]:''}`}</small></button>`}).join('')||'<p class="note">لا نتائج.</p>'}
 $('pq').addEventListener('input',drawPick);$('pcancel').addEventListener('click',()=>$('pdlg').classList.remove('on'));
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(!b||b.disabled)return;const n=b.dataset.pn,j=S.rank.findIndex(r=>r.n===n),i=PK,old=S.rank[i];
-  if(j>=0){S.rank[i]=S.rank[j];S.rank[j]=old;toast(`تبادل الخانات: ${n} ↔ ${old.n}`,4000)}else{S.rank[i]={n,s:''};toast(`${n} في الخانة ${i+1}، و${old.n} صار غير مُدرج`,4500)}
+  if(j>=0){S.rank[i]=S.rank[j];S.rank[j]=old;toast(`تبادل الخانات: ${n} ↔ ${old.n}`,4000)}else{S.rank[i]={n,s:''};toast(`${n} في الخانة ${i+1}، وأصبح ${old.n} غير مُدرج`,4500)}
   $('pdlg').classList.remove('on');HL=i+1;save();render()});
-$('rsort').addEventListener('click',()=>{const b=$('rsort');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة'},4000);return}
+$('rsort').addEventListener('click',()=>{const b=$('rsort');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة'},4000);return}
   delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة';const has=x=>x.s!==''&&x.s!=null;
   S.rank=S.rank.map((r,k)=>({r,k})).sort((a,b)=>has(a.r)&&has(b.r)?(b.r.s-a.r.s)||(a.k-b.k):has(a.r)?-1:has(b.r)?1:a.k-b.k).map(o=>o.r);save();render();toast('رُتّب الموظفون من الأعلى درجة، والتعادل يبقى على ترتيبه السابق',4000)});
 $('radd').addEventListener('click',()=>{if(S.emps.length>=MAXE){toast('الحد 200 موظف كما في الإكسل');return}openEmp(null)});
@@ -442,7 +442,7 @@ $('esave').addEventListener('click',()=>{const n=norm($('en').value);if(n.length
   if(S.emps.some((x,k)=>x.n===n&&k!==EI)){$('emsg').textContent='الاسم موجود مسبقًا';return}
   const rec={n,t:$('et').value,d:$('edp').value,s:$('es').value,m:$('em').value};
   if(EI==null){S.emps.push({...rec,o:null});if(S.rank.length<MAXR){S.rank.push({n,s:''});HL=S.rank.length}}else{const old=S.emps[EI].n;Object.assign(S.emps[EI],rec);if(old!==n)S.rank.forEach(r=>{if(r.n===old)r.n=n})}
-  $('edlg').classList.remove('on');save();render();toast(EI==null?'أُضيف ✓ في آخر الترتيب — اختر تقديره من القائمة الملونة':'تم الحفظ ✓',4000)});
+  $('edlg').classList.remove('on');save();render();toast(EI==null?'أُضيف ✓ في آخر الترتيب، فاختر تقديره من القائمة الملونة':'تم الحفظ ✓',4000)});
 $('edel').addEventListener('click',()=>{const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';
   const e=S.emps[EI];if(e.o)S.deleted.push(e.o);S.emps.splice(EI,1);S.rank=S.rank.filter(r=>r.n!==e.n);$('edlg').classList.remove('on');save();render();toast('حُذف الموظف')});
 
@@ -468,7 +468,7 @@ $('ltypadd').addEventListener('click',()=>{if(S.types.length>=MAXTYP){toast('ا�
 $('lrng').addEventListener('change',e=>{if(e.target.id==='rmax'){S.ranges.max=r2(+e.target.value||5)}else if(e.target.dataset.rf!=null){S.ranges.from[+e.target.dataset.rf]=r2(+e.target.value||0)}save();render()});
 
 function drawFile(){$('finfo').innerHTML=S.file?`آخر استيراد: <b>${esc(S.file)}</b> — ${new Date(S.imported).toLocaleString('ar-SA')}`:''}
-$('wipe').addEventListener('click',()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح البيانات من هذا الجهاز'},4000);return}
+$('wipe').addEventListener('click',()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح البيانات من هذا الجهاز'},4000);return}
   localStorage.removeItem(KEY);S=null;PAGE='rank';render();toast('تم مسح البيانات من هذا الجهاز');if(MODE==='admin')setTimeout(()=>location.reload(),1200)});
 
 function go(p){PAGE=p;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render();if(!HL)window.scrollTo(0,0)}
@@ -530,7 +530,7 @@ function snap(B){let h=5381;const add=t=>{t=String(t??'');for(let i=0;i<t.length
 
 async function doImport(file){
   if(!file)return;if(!/\.xlsx$/i.test(file.name)){toast('اختر ملف xlsx');return}
-  if(typeof DecompressionStream==='undefined'){toast('المتصفح قديم، حدّثه أو استخدم Chrome');return}
+  if(typeof DecompressionStream==='undefined'){toast('المتصفح قديم، يُرجى تحديثه أو استخدام Chrome');return}
   if(S&&!confirm('الاستيراد يستبدل بيانات التطبيق الحالية في هذا الجهاز ببيانات الملف. متابعة؟'))return;
   try{toast('جارٍ القراءة…');const B=await openBook(file),old=S;S=readState(B,file.name);if(old){S.rv=old.rv;S.sv=old.sv;S.svSeen=old.svSeen}save();PAGE='rank';go('rank');
     toast(`تم الاستيراد ✓ — ${S.emps.length} موظف، ${S.rank.length} في الترتيب`,3500)}
@@ -632,9 +632,9 @@ async function push(){if(MODE!=='admin'||!S)return;if(SY.busy){schedPush();retur
   try{const st=JSON.parse(JSON.stringify(S));try{const C=compute();st.fin={};C.rows.forEach(x=>{if(x.e&&!(x.n in st.fin))st.fin[x.n]=[x.sc===''||x.sc==null?'':+x.sc,x.g>=0?GR[x.g]:'']})}catch(e){}
     const r=await gs({a:'ad_put',ak:AK,v:S.rv||0,state:st});
     if(r.ok){S.rv=r.v;SY.dirty=false;SY.links=r.links||SY.links;SY.err='';SY.last=Date.now();saveLocal()}
-    else if(r.err==='conflict'){takeServer(r);SY.dirty=false;const n=applySv(r.sv||[]);SY.links=r.links||[];saveLocal();render();toast('تحدثت البيانات من جهازك الثاني، وآخر تعديل سويته هنا ما انحفظ — أعده لو تحتاجه'+(n?` · و${n} درجة جديدة من المشرفين`:''),7000);if(n)schedPush()}
+    else if(r.err==='conflict'){takeServer(r);SY.dirty=false;const n=applySv(r.sv||[]);SY.links=r.links||[];saveLocal();render();toast('حُدّثت البيانات من جهازك الآخر، ولم يُحفظ آخر تعديل أجريته هنا؛ فأعِده إن احتجت إليه'+(n?` · و${n} درجة جديدة من المشرفين`:''),7000);if(n)schedPush()}
     else{SY.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّرت المزامنة'}}
-  catch(e){SY.err='لا يوجد اتصال — التعديلات محفوظة في الجهاز وتُرسل لاحقًا';setTimeout(()=>{if(SY.dirty)push()},20000)}
+  catch(e){SY.err='لا يوجد اتصال، والتعديلات محفوظة في الجهاز وستُرسل لاحقًا';setTimeout(()=>{if(SY.dirty)push()},20000)}
   finally{SY.busy=false;if(PAGE==='sup'&&MODE==='admin')drawSup()}}
 async function pull(quiet){if(MODE!=='admin'||SY.busy)return;
   try{const r=await gs({a:'ad_get',ak:AK});if(r.err){SY.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّرت المزامنة';return}
@@ -648,13 +648,13 @@ async function pull(quiet){if(MODE!=='admin'||SY.busy)return;
   catch(e){SY.err='لا يوجد اتصال'}finally{if(PAGE==='sup')drawSup()}}
 const fmtT=ms=>ms?new Date(ms).toLocaleString('ar-SA',{hour:'numeric',minute:'2-digit',day:'numeric',month:'numeric'}):'—';
 async function shareLink(title,text,url){if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text+'\n'+url);toast('نُسخ الرابط ✓ — الصقه في الواتساب')}catch(e){prompt('انسخ الرابط:',url)}}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast('نُسخ الرابط ✓ ويمكنك لصقه في واتساب')}catch(e){prompt('انسخ الرابط:',url)}}
 function drawSup(){const box=$('supb');if(!box)return;
-  if(MODE!=='admin'){box.innerHTML=`<div class="card"><h2>روابط المشرفين</h2><p class="note">هذا الجهاز غير مربوط. افتح <b>رابط الإدارة</b> اللي عندك مرة وحدة في هذا الجهاز، وبعدها تظهر روابط المشرفين هنا.</p></div>`;return}
+  if(MODE!=='admin'){box.innerHTML=`<div class="card"><h2>روابط المشرفين</h2><p class="note">هذا الجهاز غير مرتبط بحسابك. افتح <b>رابط الإدارة</b> الخاص بك مرة واحدة على هذا الجهاز، وستظهر بعدها روابط المشرفين هنا.</p></div>`;return}
   const L=SY.links,cnt=m=>S?S.emps.filter(e=>e.m===m):[];
   const scored=m=>cnt(m).filter(e=>{const v=svScore(e.n);return v!==''&&v!=null}).length;
   box.innerHTML=`<div class="card"><h2>روابط المشرفين</h2>
-    <p class="note">أرسل لكل مشرف رابطه. يشوف موظفينه فقط ويكتب درجاتهم، وتوصلك هنا وفي الترتيب تلقائيًا. أرقام الهوية لا تُرسل.</p>
+    <p class="note">أرسل إلى كل مشرف رابطه الخاص؛ فلا يرى إلا موظفيه، ويكتب درجاتهم فتصل إليك هنا وإلى الترتيب تلقائيًا. ولا تُرسل أرقام الهوية.</p>
     <p class="note">${SY.err?`<span class="bad">⚠ ${esc(SY.err)}</span>`:`<span class="ok">✓ متصل</span>`} · آخر مزامنة: ${fmtT(SY.last)} ${SY.dirty?'· <span class="bad">تعديلات لم تُرسل بعد</span>':''} <button class="fix" id="synow">تحديث الآن</button></p>
     ${L.length?`<div class="row" style="margin-bottom:8px"><button class="btn gh" data-all="1">🔒 إقفال الكل</button><button class="btn gh" data-all="0">🔓 فتح الكل</button></div>
     <div class="tw"><table><thead><tr><th>المدير المقيّم</th><th>الموظفون</th><th>قيّم</th><th>الحالة</th><th>آخر دخول</th><th>إقفال</th><th>إظهار النتيجة</th><th></th></tr></thead><tbody>${L.map(([m,k,done,seen,lock,show],i)=>{const c=cnt(m).length,s=scored(m);
@@ -663,31 +663,31 @@ function drawSup(){const box=$('supb');if(!box)return;
       <td><button class="btn ${show?'':'gh'}" data-sh="${i}" style="min-height:34px;padding:4px 10px" ${lock?'':'disabled title="اقفل التقييم أولًا"'}>${show?'👁 ظاهرة':'مخفية'}</button></td>
       <td style="white-space:nowrap"><button class="btn" data-ls="${i}" style="min-height:34px;padding:4px 12px">إرسال</button> <button class="ib" data-lc="${i}" title="نسخ" aria-label="نسخ">⧉</button> <button class="ib" data-lr="${i}" title="تغيير الرابط" aria-label="تغيير الرابط">↻</button></td></tr>`}).join('')}</tbody></table></div>`
       :`<p class="note">${SY.ready?'لا يوجد مديرون مقيّمون في القوائم.':'جارٍ التحميل…'}</p>`}
-    <p class="note">🔒 <b>إقفال</b>: المشرف يشوف درجاته بس وما يقدر يعدّلها، وتعديلاتك تبقى ثابتة. · 👁 <b>إظهار النتيجة</b>: بعد الإقفال، يشوف المشرف التقدير النهائي المعتمد لموظفينه. · ↻ <b>تغيير الرابط</b>: يوقف الرابط القديم ويعطيه رابط جديد.</p></div>
-    <div class="card"><h2>رابط الإدارة</h2><p class="note">افتحه في جوالك أو أي جهاز ثاني لك عشان تشوف نفس البيانات. <b class="bad">لا ترسله لأحد</b>، لأنه يعطي كل الصلاحيات.</p>
+    <p class="note">🔒 <b>إقفال</b>: يطّلع المشرف على درجاته دون أن يتمكن من تعديلها، وتبقى تعديلاتك ثابتة. · 👁 <b>إظهار النتيجة</b>: بعد الإقفال، يطّلع المشرف على التقدير النهائي المعتمد لموظفيه. · ↻ <b>تغيير الرابط</b>: يُلغي الرابط القديم ويُنشئ رابطًا جديدًا.</p></div>
+    <div class="card"><h2>رابط الإدارة</h2><p class="note">افتحه في جوالك أو أي جهاز آخر لك لتظهر البيانات نفسها. <b class="bad">لا ترسله لأحد</b>؛ لأنه يمنح جميع الصلاحيات.</p>
     <button class="btn gh" id="admshare">إرسال رابط الإدارة لنفسي</button></div>
     <div class="card"><h2>إيقاف الربط في هذا الجهاز</h2><p class="note">يمسح رابط الإدارة والبيانات من هذا الجهاز فقط. البيانات في حسابك تبقى.</p><button class="btn dn" id="unlink">إيقاف الربط في هذا الجهاز</button></div>`;
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('#supb button');if(!b)return;
   if(b.id==='synow'){b.textContent='جارٍ…';if(SY.dirty)await push();await pull();return}
   if(b.id==='admshare'){shareLink('رابط إدارة التقديرات','رابط إدارة التقديرات (خاص – لا تشاركه)',APP+'#admin-'+AK);return}
-  if(b.id==='unlink'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة ثانية للتأكيد';return}
+  if(b.id==='unlink'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}
     try{localStorage.removeItem(AK_KEY);localStorage.removeItem(KEY)}catch(x){}location.replace(location.pathname);return}
-  const flag=async(o,msg)=>{b.disabled=true;if(SY.dirty)await push();const r=await gs(Object.assign({a:'ad_flags',ak:AK},o)).catch(()=>({}));if(r.ok){SY.links=r.links;drawSup();toast(msg)}else{toast('تعذّر — تأكد من الاتصال');b.disabled=false}};
+  const flag=async(o,msg)=>{b.disabled=true;if(SY.dirty)await push();const r=await gs(Object.assign({a:'ad_flags',ak:AK},o)).catch(()=>({}));if(r.ok){SY.links=r.links;drawSup();toast(msg)}else{toast('تعذّر التنفيذ، تأكد من الاتصال');b.disabled=false}};
   if(b.dataset.all!=null){const on=b.dataset.all==='1';flag({m:'*',lock:on,...(on?{}:{show:false})},on?'تم إقفال تقييم جميع المشرفين 🔒':'تم فتح التقييم لجميع المشرفين 🔓');return}
   if(b.dataset.lk!=null){const[m,,,,lock]=SY.links[+b.dataset.lk];flag({m,lock:!lock,...(lock?{show:false}:{})},lock?`فُتح التقييم لـ ${m} 🔓`:`أُقفل تقييم ${m} 🔒`);return}
-  if(b.dataset.sh!=null){const[m,,,,,show]=SY.links[+b.dataset.sh];flag({m,show:!show},show?`أُخفيت النتيجة عن ${m}`:`صار ${m} يشوف النتيجة النهائية 👁`);return}
+  if(b.dataset.sh!=null){const[m,,,,,show]=SY.links[+b.dataset.sh];flag({m,show:!show},show?`أُخفيت النتيجة عن ${m}`:`أصبح بإمكان ${m} الاطلاع على النتيجة النهائية 👁`);return}
   const i=b.dataset.ls??b.dataset.lc??b.dataset.lr;if(i==null)return;const[m,k]=SY.links[+i],url=APP+'#s-'+k;
-  if(b.dataset.ls!=null)shareLink('تقييم الموظفين',`السلام عليكم، هذا رابط تقييم موظفيك (${m}). اكتب درجة كل موظف وتنحفظ تلقائيًا:`,url);
+  if(b.dataset.ls!=null)shareLink('تقييم الموظفين',`السلام عليكم، هذا رابط تقييم موظفيك (${m}). اكتب درجة كل موظف، وستُحفظ تلقائيًا:`,url);
   else if(b.dataset.lc!=null){try{await navigator.clipboard.writeText(url);toast('نُسخ الرابط ✓')}catch(x){prompt('انسخ الرابط:',url)}}
-  else{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='؟';toast('اضغط ↻ مرة ثانية لتغيير رابط '+m);return}
-    const r=await gs({a:'ad_relink',ak:AK,m}).catch(()=>({}));if(r.ok){SY.links=r.links;drawSup();toast('تغيّر الرابط ✓ أرسل الرابط الجديد للمشرف')}else toast('تعذّر تغيير الرابط')}});
+  else{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='؟';toast('اضغط ↻ مرة أخرى لتغيير رابط '+m);return}
+    const r=await gs({a:'ad_relink',ak:AK,m}).catch(()=>({}));if(r.ok){SY.links=r.links;drawSup();toast('تغيّر الرابط ✓ أرسل الرابط الجديد إلى المشرف')}else toast('تعذّر تغيير الرابط')}});
 
 /* supervisor view */
 const SVS={m:'',emps:[],ranges:null,done:false,lock:false,show:false,st:{},err:''};
 const gOfScore=sc=>{if(sc===''||sc==null||!SVS.ranges)return -1;const R0=SVS.ranges;for(let g=0;g<5;g++){const from=R0.from[g],to=g===0?R0.max:r2(R0.from[g-1]-0.01);if(sc>=from&&sc<=to)return g}return -1};
-async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SVS.err=r.err==='auth'?'هذا الرابط غير صالح أو تم تغييره. اطلب رابطًا جديدًا من الإدارة.':r.err==='nostate'?'لم تُجهَّز البيانات بعد. حاول لاحقًا.':'تعذّر التحميل';}else Object.assign(SVS,r,{err:''})}
-  catch(e){SVS.err='لا يوجد اتصال بالإنترنت. حاول مرة ثانية.'}renderSv()}
+async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SVS.err=r.err==='auth'?'هذا الرابط غير صالح أو تم تغييره. اطلب رابطًا جديدًا من الإدارة.':r.err==='nostate'?'لم تُجهَّز البيانات بعد، يُرجى المحاولة لاحقًا.':'تعذّر التحميل';}else Object.assign(SVS,r,{err:''})}
+  catch(e){SVS.err='لا يوجد اتصال بالإنترنت، يُرجى المحاولة مرة أخرى.'}renderSv()}
 function renderSv(){$('nodata').hidden=true;$('tabs').style.display='none';$('shr').hidden=true;document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-sv');
   const b=$('svb');
   if(SVS.err){b.innerHTML=`<div class="card empty"><h2>تعذّر فتح التقييم</h2><p class="note">${esc(SVS.err)}</p><button class="btn" onclick="loadSv()">إعادة المحاولة</button></div>`;return}
@@ -695,28 +695,28 @@ function renderSv(){$('nodata').hidden=true;$('tabs').style.display='none';$('sh
   $('sub').textContent='تقييم موظفي: '+SVS.m;
   const done=SVS.emps.filter(e=>e.sc!==''&&e.sc!=null).length,R0=SVS.ranges;
   b.innerHTML=`<div class="card"><h2>${esc(SVS.m)}</h2>
-    ${SVS.lock?`<p class="note" style="background:var(--g1b);color:var(--g1);padding:8px 10px;border-radius:10px">🔒 <b>تم اعتماد التقييم.</b> تقدر تشوف الدرجات اللي كتبتها، والتعديل مقفل.${SVS.show?' وتحت كل موظف التقدير النهائي المعتمد.':''}</p>`:`<p class="note">اكتب درجة كل موظف من 0 إلى ${R0.max}. الدرجة <b>تنحفظ تلقائيًا</b> أول ما تكتبها وتطلع من الخانة.</p>`}
+    ${SVS.lock?`<p class="note" style="background:var(--g1b);color:var(--g1);padding:8px 10px;border-radius:10px">🔒 <b>تم اعتماد التقييم.</b> يمكنك الاطلاع على الدرجات التي أدخلتها، والتعديل مقفل.${SVS.show?' ويظهر تحت كل موظف تقديره النهائي المعتمد.':''}</p>`:`<p class="note">اكتب درجة كل موظف من 0 إلى ${R0.max}. وتُحفظ الدرجة <b>تلقائيًا</b> بمجرد كتابتها والانتقال من الحقل.</p>`}
     <div class="sum5">${GR.map((g,i)=>{const to=i===0?R0.max:r2(R0.from[i-1]-0.01);return`<div class="c${i}"><b style="font-size:.95rem">${g}</b><small>${(+R0.from[i]).toFixed(2)} – ${(+to).toFixed(2)}</small></div>`}).join('')}</div>
     <p class="note" style="margin-top:10px">قيّمت <b class="${done===SVS.emps.length?'ok':''}">${done}</b> من ${SVS.emps.length}</p></div>
     <div class="card">${SVS.emps.map((e,i)=>{const g=gOfScore(e.sc),st=SVS.st[e.n]||'';return`<div class="it" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>
       ${SVS.show&&e.fin&&e.fin[1]?`<small style="color:var(--pri);font-weight:700">النتيجة النهائية: ${esc(e.fin[1])}${e.fin[0]!==''?' ('+(+e.fin[0]).toFixed(2)+')':''}</small>`:''}
-      <small>${st==='s'?'جارٍ الحفظ…':st==='ok'?'<span class="ok">✓ محفوظ</span>':st==='x'?'<span class="bad">⚠ لم يُحفظ — اكتبها مرة ثانية</span>':''}</small></div>
+      <small>${st==='s'?'جارٍ الحفظ…':st==='ok'?'<span class="ok">✓ محفوظ</span>':st==='x'?'<span class="bad">⚠ لم تُحفظ، أعد كتابتها</span>':''}</small></div>
       <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${R0.max}" value="${e.sc??''}" data-sv="${i}" aria-label="درجة ${esc(e.n)}"${SVS.lock?' disabled':''}><span class="chip ${g>=0?'c'+g:'cn'}" style="min-width:66px;justify-content:center">${g>=0?GR[g]:'—'}</span></div></div>`}).join('')||'<p class="note">لا يوجد موظفون مسجّلون باسمك.</p>'}</div>
-    ${SVS.lock?'':`<div class="card"><button class="btn" id="svdone" style="width:100%">${SVS.done?'✓ أنهيت التقييم — اضغط إذا تبي تعدّل':'أنهيت التقييم ✓'}</button>
-    <p class="note">${SVS.done?'وصل للإدارة إنك أنهيت. تقدر تعدّل الدرجات لين تعتمدها الإدارة.':'بعد ما تخلص اضغط الزر عشان تعرف الإدارة إنك أنهيت.'}</p></div>`}`;
+    ${SVS.lock?'':`<div class="card"><button class="btn" id="svdone" style="width:100%">${SVS.done?'✓ أنهيتَ التقييم — اضغط هنا للتعديل':'أنهيت التقييم ✓'}</button>
+    <p class="note">${SVS.done?'أُبلغت الإدارة بإنهائك التقييم، ويمكنك تعديل الدرجات إلى أن تعتمدها الإدارة.':'بعد الانتهاء اضغط الزر لإبلاغ الإدارة بإنهاء التقييم.'}</p></div>`}`;
 }
 document.addEventListener('change',async e=>{const i=e.target.dataset.sv;if(i==null||MODE!=='sv')return;const emp=SVS.emps[+i],raw=e.target.value.trim();
   let v='';if(raw!==''){v=r2(+raw);if(!(v>=0&&v<=SVS.ranges.max)){toast(`الدرجة من 0 إلى ${SVS.ranges.max}`);e.target.value=emp.sc??'';return}}
   emp.sc=v;SVS.st[emp.n]='s';const y=scrollY;renderSv();scrollTo(0,y);
   try{const r=await gs({a:'sv_set',k:SK,n:emp.n,sc:v});SVS.st[emp.n]=r.ok?'ok':'x';if(r.err==='locked'){toast('التقييم مقفل من الإدارة',4000);loadSv();return}if(!r.ok)toast(r.err==='auth'?'الرابط غير صالح':'لم تُحفظ الدرجة')}catch(x){SVS.st[emp.n]='x';toast('لا يوجد اتصال — لم تُحفظ الدرجة')}
   const y2=scrollY,f=document.activeElement?.dataset?.sv;renderSv();scrollTo(0,y2);if(f!=null)document.querySelector(`[data-sv="${f}"]`)?.focus()});
-document.addEventListener('click',async e=>{if(e.target.id!=='svdone')return;const d=!SVS.done;try{const r=await gs({a:'sv_done',k:SK,done:d});if(r.ok){SVS.done=d;renderSv();toast(d?'شكرًا ✓ وصل للإدارة إنك أنهيت':'تقدر تعدّل الحين')}}catch(x){toast('لا يوجد اتصال')}});
+document.addEventListener('click',async e=>{if(e.target.id!=='svdone')return;const d=!SVS.done;try{const r=await gs({a:'sv_done',k:SK,done:d});if(r.ok){SVS.done=d;renderSv();toast(d?'شكرًا لك ✓ أُبلغت الإدارة بإنهاء التقييم':'يمكنك التعديل الآن')}}catch(x){toast('لا يوجد اتصال')}});
 if(MODE==='sv'){try{const mf={name:'تقييم الموظفين',short_name:'التقييم',id:'/taqdeer/?sv',start_url:APP+'#s-'+SK,scope:APP,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f4f1',theme_color:'#0e5a3d',
   icons:[{src:APP+'icon-192.png',sizes:'192x192',type:'image/png'},{src:APP+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   document.querySelector('link[rel=manifest]').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
   loadSv()}
 $('akgo').addEventListener('click',()=>{const m=/#admin-([A-Za-z0-9]{16,64})/.exec($('aklink').value.trim());
-  if(!m){toast('هذا مو رابط الإدارة — انسخه كامل من الكمبيوتر');return}
+  if(!m){toast('هذا ليس رابط الإدارة، انسخه كاملًا من الجهاز الآخر');return}
   try{localStorage.setItem(AK_KEY,m[1])}catch(e){}toast('تم الربط ✓ جارٍ تحميل بياناتك…');setTimeout(()=>location.replace(location.pathname),700)});
 if(MODE==='admin')$('linkbox').hidden=true;
 addEventListener('hashchange',()=>{if(/^#(admin|s)-/.test(location.hash))location.reload()});
