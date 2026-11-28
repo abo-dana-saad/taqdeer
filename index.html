@@ -71,8 +71,13 @@ nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,t
 .band{margin:14px 0 6px;display:flex;align-items:center;gap:8px;font-weight:700}
 .band small{color:var(--mut);font-weight:500}
 .it{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:8px;margin-bottom:6px;background:var(--card)}
-.it.err{border-color:var(--ex);background:color-mix(in srgb,var(--exbg) 50%,#fff)}
-.it.wrn{border-color:#e7c46a}
+.it.g0{--gc:var(--g0);--gb:var(--g0b)}.it.g1{--gc:var(--g1);--gb:var(--g1b)}.it.g2{--gc:#b5862a;--gb:var(--g2b)}.it.g3{--gc:var(--g3);--gb:var(--g3b)}.it.g4{--gc:var(--g4);--gb:var(--g4b)}
+.it[class*=" g"]{border-inline-start:6px solid var(--gc);background:color-mix(in srgb,var(--gb) 70%,#fff);border-color:color-mix(in srgb,var(--gc) 30%,transparent);border-inline-start-color:var(--gc)}
+.it[class*=" g"] .pos{color:var(--gc)}
+.it[class*=" g"] .gsel,.it[class*=" g"] .act .chip{background:#fff!important;border:1px solid color-mix(in srgb,var(--gc) 45%,transparent)!important}
+.it.err{outline:2px solid var(--ex);outline-offset:-1px}
+.band .chip{font-size:.85rem;padding:4px 14px}
+.it.wrn{outline:2px dashed #d9a520;outline-offset:-1px}
 .it.hl{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,transparent)}
 .pos{width:42px;text-align:center;font-weight:800;color:var(--pri);font-size:1.05rem;cursor:grab;user-select:none;touch-action:none}
 .pos small{display:block;font-size:.62rem;color:var(--mut);font-weight:600}
@@ -333,7 +338,7 @@ function drawRank(){
   let h='',lastG=null;
   vis.forEach(x=>{
     if(!filt&&x.g!==lastG){lastG=x.g;const R0=x.g>=0?rngOf(x.g):null;h+=`<div class="band"><span class="chip ${x.g>=0?'c'+x.g:'cx'}">${x.g>=0?GR[x.g]:'خارج الخانات'}</span>${R0?`<small>الدرجة من ${R0.from.toFixed(2)} إلى ${R0.to.toFixed(2)}</small>`:''}</div>`}
-    const e=x.e,cls=x.msg.length?'err':(x.warn.length?'wrn':'');
+    const e=x.e,cls=(x.g>=0?'g'+x.g+' ':'')+(x.msg.length?'err':(x.warn.length?'wrn':''));
     h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
       <div class="pos" data-drag="${x.pos-1}" title="اسحب لتغيير الترتيب">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
       <div class="nm"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button><small>${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}${(()=>{const v=svScore(x.n);return v!==''&&String(v)!==String(x.sc??'')?`<span class="msg" style="color:var(--g1)">درجة المشرف: ${(+v).toFixed(2)}</span>`:''})()}</div>
@@ -698,7 +703,7 @@ function renderSv(){$('nodata').hidden=true;$('tabs').style.display='none';$('sh
     ${SVS.lock?`<p class="note" style="background:var(--g1b);color:var(--g1);padding:8px 10px;border-radius:10px">🔒 <b>تم اعتماد التقييم.</b> يمكنك الاطلاع على الدرجات التي أدخلتها، والتعديل مقفل.${SVS.show?' ويظهر تحت كل موظف تقديره النهائي المعتمد.':''}</p>`:`<p class="note">اكتب درجة كل موظف من 0 إلى ${R0.max}. وتُحفظ الدرجة <b>تلقائيًا</b> بمجرد كتابتها والانتقال من الحقل.</p>`}
     <div class="sum5">${GR.map((g,i)=>{const to=i===0?R0.max:r2(R0.from[i-1]-0.01);return`<div class="c${i}"><b style="font-size:.95rem">${g}</b><small>${(+R0.from[i]).toFixed(2)} – ${(+to).toFixed(2)}</small></div>`}).join('')}</div>
     <p class="note" style="margin-top:10px">قيّمت <b class="${done===SVS.emps.length?'ok':''}">${done}</b> من ${SVS.emps.length}</p></div>
-    <div class="card">${SVS.emps.map((e,i)=>{const g=gOfScore(e.sc),st=SVS.st[e.n]||'';return`<div class="it" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>
+    <div class="card">${SVS.emps.map((e,i)=>{const g=gOfScore(e.sc),st=SVS.st[e.n]||'';return`<div class="it${g>=0?' g'+g:''}" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>
       ${SVS.show&&e.fin&&e.fin[1]?`<small style="color:var(--pri);font-weight:700">النتيجة النهائية: ${esc(e.fin[1])}${e.fin[0]!==''?' ('+(+e.fin[0]).toFixed(2)+')':''}</small>`:''}
       <small>${st==='s'?'جارٍ الحفظ…':st==='ok'?'<span class="ok">✓ محفوظ</span>':st==='x'?'<span class="bad">⚠ لم تُحفظ، أعد كتابتها</span>':''}</small></div>
       <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${R0.max}" value="${e.sc??''}" data-sv="${i}" aria-label="درجة ${esc(e.n)}"${SVS.lock?' disabled':''}><span class="chip ${g>=0?'c'+g:'cn'}" style="min-width:66px;justify-content:center">${g>=0?GR[g]:'—'}</span></div></div>`}).join('')||'<p class="note">لا يوجد موظفون مسجّلون باسمك.</p>'}</div>
