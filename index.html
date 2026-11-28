@@ -87,6 +87,8 @@ nav.tabs button.on{color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,t
 .act{display:flex;gap:4px;align-items:center}
 .sc{width:68px!important;min-height:36px!important;padding:4px 6px!important;text-align:center;font-weight:700}
 .dragging{opacity:.5}
+.it.slot{border:2px dashed var(--gc,var(--bd))!important;border-inline-start-width:6px!important;background:repeating-linear-gradient(135deg,#fff 0 10px,color-mix(in srgb,var(--gb,#eee) 80%,#fff) 10px 20px)!important}
+.it.slot .slotl{color:var(--ex)}.it.slot .nm small{white-space:normal}
 .nm .svp{display:block;color:var(--g1);background:#fff;border:1px dashed var(--g1);border-radius:10px;padding:6px 8px;margin-top:4px;font-size:.8rem}.nm .svp b{display:inline}.nm .svp .bt{display:flex;gap:6px;margin-top:6px}.nm .svp .bt button{all:unset;cursor:pointer;font-weight:700;font-size:.78rem;padding:4px 12px;border-radius:999px;border:1px solid var(--pri)}.nm .svp .bt .y{background:var(--pri);color:#fff}.nm .svp .bt .k{color:var(--pri);background:#fff}
 .it.pend:not(.err){outline:2px dashed var(--g1);outline-offset:-1px}
 .nmb{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;max-width:100%;font-weight:700}
@@ -289,7 +291,7 @@ const gradeAt=(pos,cum)=>{if(pos>cum[4])return -1;let g=0;while(pos>cum[g])g++;r
 const rngOf=g=>({from:S.ranges.from[g],to:g===0?S.ranges.max:r2(S.ranges.from[g-1]-0.01)});
 function compute(){
   const sl=slots(),cum=sl.cum,byName=new Map();S.emps.forEach((e,i)=>byName.set(e.n,i));
-  const cnt=new Map();S.rank.forEach(r=>cnt.set(r.n,(cnt.get(r.n)||0)+1));
+  const cnt=new Map();S.rank.forEach(r=>{if(r.n)cnt.set(r.n,(cnt.get(r.n)||0)+1)});
   const C=S.depts.map(d=>S.emps.filter(e=>e.d===d).length),total=C.reduce((a,b)=>a+b,0);
   // Sainte-Laguë auto plan (same tie-breaks as the sheet)
   const q=[];C.forEach((c,i)=>{for(let k=1;k<=c;k++)q.push({i,v:c/(2*k-1)-(i+1)*1e-9-k*1e-12})});q.sort((a,b)=>b.v-a.v);
@@ -297,12 +299,12 @@ function compute(){
   const Y=topN(cum[0]),Z=topN(cum[1]);
   const act=S.depts.map(()=>[0,0,0,0,0]);
   const rows=S.rank.map((r,idx)=>{const pos=idx+1,g=gradeAt(pos,cum),ei=byName.get(r.n),e=ei==null?null:S.emps[ei];
-    const di=e?S.depts.indexOf(e.d):-1;if(g>=0&&di>=0)act[di][g]++;return{pos,g,e,di,n:r.n,sc:r.s}});
+    const di=e?S.depts.indexOf(e.d):-1;if(g>=0&&di>=0)act[di][g]++;return{pos,g,e,di,n:r.n,sc:r.s,empty:!r.n}});
   const plan=S.depts.map((d,i)=>{const m=S.plan[i]||[null,null,null];const p0=m[0]??Y[i],p1=m[1]??(Z[i]-Y[i]),p3=act[i][3],p4=act[i][4];
     const p2=m[2]??(C[i]-p0-p1-p3-p4);return{p:[p0,p1,p2,p3,p4],auto:[Y[i],Z[i]-Y[i],C[i]-p0-p1-p3-p4],man:[m[0]!=null,m[1]!=null,m[2]!=null]}});
   // running counts for plan-exceed warnings
   const run=S.depts.map(()=>[0,0,0,0,0]);
-  rows.forEach(x=>{x.msg=[];x.warn=[];
+  rows.forEach(x=>{x.msg=[];x.warn=[];if(x.empty){x.final='';return}
     if(!x.e)x.msg.push('غير موجود في قائمة الموظفين');
     if((cnt.get(x.n)||0)>1)x.msg.push('مكرر في الترتيب');
     if(x.g<0)x.msg.push('خارج عدد الخانات');
@@ -310,7 +312,7 @@ function compute(){
     if(x.g>=0&&x.di>=0){run[x.di][x.g]++;const pl=plan[x.di].p[x.g];if(run[x.di][x.g]>pl)x.warn.push(`تجاوز خطة ${S.depts[x.di]} في ${GR[x.g]} (${run[x.di][x.g]} من ${pl})`)}
     x.final=x.msg.length?'خطأ':((x.sc===''||x.sc==null)?'':GR[x.g]);
   });
-  const posOf=new Map();rows.forEach(x=>{if(!posOf.has(x.n))posOf.set(x.n,x)});
+  const posOf=new Map();rows.forEach(x=>{if(!x.empty&&!posOf.has(x.n))posOf.set(x.n,x)});
   const est=S.emps.map(e=>{const x=posOf.get(e.n);let st='';if(!x)st='غير مُدرج في الترتيب';else if(x.g<0)st='خارج عدد الخانات';else if(x.sc===''||x.sc==null)st='بلا درجة';return{x,st}});
   return{sl,rows,plan,act,C,total,est,Y,Z};
 }
@@ -322,28 +324,32 @@ function render(){
   if(MODE==='sv'){renderSv();return}
   const has=!!S;$('nodata').hidden=has;if(!has&&MODE==='admin'){$('nodata').querySelector('h2').textContent=SY.ready?'ابدأ باستيراد ملف الإكسل':'جارٍ تحميل البيانات من حسابك…'}document.querySelectorAll('.page').forEach(p=>p.hidden=!has||p.id!=='p-'+PAGE);
   $('tabs').style.display=has?'':'none';if(!has)return;
-  R=compute();$('sub').textContent=`${S.emps.length} موظف · ${S.rank.length} في الترتيب · ${MODE==='admin'?'محفوظ في حسابك':'محفوظ في هذا الجهاز'}`;
+  R=compute();$('sub').textContent=`${S.emps.length} موظف · ${S.rank.filter(r=>r.n).length} في الترتيب · ${MODE==='admin'?'محفوظ في حسابك':'محفوظ في هذا الجهاز'}`;
   ({rank:drawRank,dash:drawDash,emps:drawEmps,lists:drawLists,file:drawFile,sup:drawSup})[PAGE]();
 }
 function fillFilters(){
   const g=$('fg').value,d=$('fd').value,s=$('fs').value,m=$('fm').value;
-  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="n"${g==='n'?' selected':''}>بلا درجة</option><option value="x"${g==='x'?' selected':''}>بها خطأ أو تنبيه</option>`;
+  $('fg').innerHTML='<option value="">كل التقديرات</option>'+GR.map((x,i)=>`<option value="${i}"${String(i)===g?' selected':''}>${x}</option>`).join('')+`<option value="n"${g==='n'?' selected':''}>بلا درجة</option><option value="e"${g==='e'?' selected':''}>خانات شاغرة</option><option value="x"${g==='x'?' selected':''}>بها خطأ أو تنبيه</option>`;
   opts($('fd'),S.depts,'كل الإدارات',d);const secs=d?(S.sections[S.depts.indexOf(d)]||[]):[...new Set(S.sections.flat())];opts($('fs'),secs,'كل الأقسام',s);opts($('fm'),S.managers,'كل المديرين',m);
 }
 function drawRank(){
   fillFilters();const{sl,rows}=R,cum=sl.cum;
   $('sum5').innerHTML=GR.map((g,i)=>{const from=i?cum[i-1]+1:1;return`<div class="c${i}"><b>${sl.cnt[i]}</b><small>${g}</small><small>${sl.cnt[i]?from+' – '+cum[i]:'لا خانات'}</small></div>`}).join('');
-  const err=rows.filter(x=>x.msg.length).length,wr=rows.filter(x=>x.warn.length).length,un=R.est.filter(x=>x.st).length;
-  $('rstat').innerHTML=`المُقيَّمون: <b>${S.emps.length-un}</b> من ${S.emps.length} · لم يُقيَّموا: <b class="${un?'bad':'ok'}">${un}</b> · أخطاء: <b class="${err?'bad':'ok'}">${err}</b> · تجاوز خطة: <b class="${wr?'bad':'ok'}">${wr}</b>`;
+  const emp=rows.filter(x=>x.empty).length,err=rows.filter(x=>x.msg.length).length,wr=rows.filter(x=>x.warn.length).length,un=R.est.filter(x=>x.st).length;
+  $('rstat').innerHTML=`المُقيَّمون: <b>${S.emps.length-un}</b> من ${S.emps.length} · لم يُقيَّموا: <b class="${un?'bad':'ok'}">${un}</b> · أخطاء: <b class="${err?'bad':'ok'}">${err}</b> · تجاوز خطة: <b class="${wr?'bad':'ok'}">${wr}</b>${emp?` · خانات شاغرة: <b class="bad">${emp}</b>`:''}`;
   const q=norm($('fq').value),fg=$('fg').value,fd=$('fd').value,fs=$('fs').value,fm=$('fm').value;
   const pend=rows.filter(x=>svPend(x));
   $('rstat').innerHTML+=pend.length?`<span style="display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--g1b);color:var(--g1)">📝 تقييمات المشرفين بانتظار قرارك: <b>${pend.length}</b> · <button class="fix" id="svonly">${SVONLY?'عرض الجميع':'عرضها فقط'}</button> · <button class="fix" id="svall">اعتماد الكل</button></span>`:'';
   if(!pend.length)SVONLY=false;
   const filt=!!(q||fg||fd||fs||fm||SVONLY);
-  const vis=rows.filter(x=>(!SVONLY||svPend(x))&&(!q||x.n.includes(q))&&(!fg||(fg==='x'?(x.msg.length||x.warn.length):fg==='n'?(x.sc===''||x.sc==null):String(x.g)===fg))&&(!fd||x.e?.d===fd)&&(!fs||x.e?.s===fs)&&(!fm||x.e?.m===fm));
+  const vis=rows.filter(x=>fg==='e'?x.empty:(x.empty?!(q||fd||fs||fm||SVONLY||fg==='n'||fg==='x')&&(!fg||String(x.g)===fg):(!SVONLY||svPend(x))&&(!q||x.n.includes(q))&&(!fg||(fg==='x'?(x.msg.length||x.warn.length):fg==='n'?(x.sc===''||x.sc==null):String(x.g)===fg))&&(!fd||x.e?.d===fd)&&(!fs||x.e?.s===fs)&&(!fm||x.e?.m===fm)));
   let h='',lastG=null;
   vis.forEach(x=>{
     if(!filt&&x.g!==lastG){lastG=x.g;const R0=x.g>=0?rngOf(x.g):null;h+=`<div class="band"><span class="chip ${x.g>=0?'c'+x.g:'cx'}">${x.g>=0?GR[x.g]:'خارج الخانات'}</span>${R0?`<small>الدرجة من ${R0.from.toFixed(2)} إلى ${R0.to.toFixed(2)}</small>`:''}</div>`}
+    if(x.empty){h+=`<div class="it slot${x.g>=0?' g'+x.g:''}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
+      <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
+      <div class="nm"><b class="slotl">خانة شاغرة</b><small>اختر موظفًا لهذه الخانة، أو احذف الخانة ليصعد من تحتها</small></div>
+      <div class="act"><button class="btn" data-pick="${x.pos-1}" style="min-height:36px;padding:4px 12px">اختيار موظف</button><button class="ib" data-del="${x.pos-1}" title="حذف الخانة" aria-label="حذف الخانة">✕</button></div></div>`;return}
     const e=x.e,cls=(x.g>=0?'g'+x.g+' ':'')+(x.msg.length?'err':(x.warn.length?'wrn':''))+(svPend(x)?' pend':'');
     h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
       <div class="pos" data-drag="${x.pos-1}" title="اسحب لتغيير الترتيب">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
@@ -371,7 +377,7 @@ function moveToGrade(i,g){const{cnt,cum}=R.sl;if(!cnt[g])return;const st=g?cum[g
   // the chosen employee: top score of the new grade (unless the current score already fits)
   if(!has(me)||!fits(me,g))me.s=rngOf(g).to;
   // employees pushed into another grade: adjust only if their score no longer fits
-  const ch=[];[...after].forEach(([r,v])=>{const b=before.get(r);if(r===me||b===v)return;let t='';
+  const ch=[];[...after].forEach(([r,v])=>{const b=before.get(r);if(r===me||b===v||!r.n)return;let t='';
     if(v>=0&&has(r)&&!fits(r,v)){r.s=v>b?rngOf(v).to:rngOf(v).from;t=` (درجته ${(+r.s).toFixed(2)})`}
     ch.push(`${r.n} ← ${v>=0?GR[v]:'خارج'}${t}`)});
   save();render();
@@ -387,20 +393,24 @@ $('rlist').addEventListener('click',e=>{const a=e.target.closest('[data-sva],[da
     if(a.dataset.svk!=null){svAck(r.n);save();render();toast('أُبقي تقييمك ✓');return}
     const v=+S.sv[r.n],g=scGrade(v),cur=gradeAt(i+1,R.sl.cum);svAck(r.n);r.s=v;
     if(g>=0&&g!==cur)moveToGrade(i,g);else{save();render();toast('اعتُمد تقييم المشرف ✓')}return}});
+$('rlist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;
+  if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';toast('اضغط ✕ مرة أخرى لحذف الخانة، وسيصعد من تحتها خانة واحدة');return}
+  S.rank.splice(+d.dataset.del,1);save();render();toast('حُذفت الخانة الشاغرة')});
 $('rlist').addEventListener('click',e=>{const f=e.target.closest('[data-fix]');if(f){moveToGrade(+f.dataset.fix,+f.dataset.g);return}
   const pk=e.target.closest('[data-pick]');if(pk)openPick(+pk.dataset.pick)});
 let PK=null;
-function openPick(i){PK=i;$('pdt').textContent=`الخانة ${i+1} — ${S.rank[i].n}`;$('pq').value='';drawPick();$('pdlg').classList.add('on');setTimeout(()=>$('pq').focus(),50)}
+function openPick(i){PK=i;$('pdt').textContent=`الخانة ${i+1} — ${S.rank[i].n||'شاغرة'}`;$('pq').value='';drawPick();$('pdlg').classList.add('on');setTimeout(()=>$('pq').focus(),50)}
 function drawPick(){const q=norm($('pq').value),pos=new Map();S.rank.forEach((r,k)=>{if(!pos.has(r.n))pos.set(r.n,k)});const cum=R.sl.cum;
   $('plist').innerHTML=S.emps.filter(e=>!q||e.n.includes(q)).map(e=>{const k=pos.get(e.n),g=k!=null?gradeAt(k+1,cum):-1;
     return`<button data-pn="${esc(e.n)}"${k===PK?' disabled style="opacity:.5"':''}><span><b>${esc(e.n)}</b><br><small>${esc(e.d)}</small></span><small>${k==null?'غير مُدرج':`خانة ${k+1}${g>=0?' · '+GR[g]:''}`}</small></button>`}).join('')||'<p class="note">لا نتائج.</p>'}
 $('pq').addEventListener('input',drawPick);$('pcancel').addEventListener('click',()=>$('pdlg').classList.remove('on'));
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(!b||b.disabled)return;const n=b.dataset.pn,j=S.rank.findIndex(r=>r.n===n),i=PK,old=S.rank[i];
-  if(j>=0){S.rank[i]=S.rank[j];S.rank[j]=old;toast(`تبادل الخانات: ${n} ↔ ${old.n}`,4000)}else{S.rank[i]={n,s:''};toast(`${n} في الخانة ${i+1}، وأصبح ${old.n} غير مُدرج`,4500)}
+  if(!old.n){if(j>=0){S.rank[i]=S.rank[j];S.rank[j]={n:'',s:''};toast(`نُقل ${n} إلى الخانة ${i+1}، وأصبحت خانته السابقة (${j+1}) شاغرة`,5000)}else{S.rank[i]={n,s:svScore(n)};toast(`${n} في الخانة ${i+1}`)}}
+  else if(j>=0){S.rank[i]=S.rank[j];S.rank[j]=old;toast(`تبادل الخانات: ${n} ↔ ${old.n}`,4000)}else{S.rank[i]={n,s:''};toast(`${n} في الخانة ${i+1}، وأصبح ${old.n} غير مُدرج`,4500)}
   $('pdlg').classList.remove('on');HL=i+1;save();render()});
 $('rsort').addEventListener('click',()=>{const b=$('rsort');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة'},4000);return}
-  delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة';const has=x=>x.s!==''&&x.s!=null;
-  S.rank=S.rank.map((r,k)=>({r,k})).sort((a,b)=>has(a.r)&&has(b.r)?(b.r.s-a.r.s)||(a.k-b.k):has(a.r)?-1:has(b.r)?1:a.k-b.k).map(o=>o.r);save();render();toast('رُتّب الموظفون من الأعلى درجة، والتعادل يبقى على ترتيبه السابق',4000)});
+  delete b.dataset.sure;b.textContent='ترتيب حسب الدرجة';const has=x=>x.n&&x.s!==''&&x.s!=null,ek=x=>x.n?0:1;
+  S.rank=S.rank.map((r,k)=>({r,k})).sort((a,b)=>ek(a.r)-ek(b.r)||(has(a.r)&&has(b.r)?(b.r.s-a.r.s)||(a.k-b.k):has(a.r)?-1:has(b.r)?1:a.k-b.k)).map(o=>o.r);save();render();toast('رُتّب الموظفون من الأعلى درجة، والتعادل يبقى على ترتيبه السابق',4000)});
 $('radd').addEventListener('click',()=>{if(S.emps.length>=MAXE){toast('الحد 200 موظف كما في الإكسل');return}openEmp(null)});
 $('rlist').addEventListener('change',e=>{const i=e.target.dataset.sc;if(i==null)return;const v=e.target.value.trim();
   if(v===''){S.rank[+i].s=''}else{const n=r2(+v);if(!(n>=0&&n<=S.ranges.max)){toast(`الدرجة بين 0 و ${S.ranges.max}`);e.target.value=S.rank[+i].s??'';return}S.rank[+i].s=n}
@@ -411,7 +421,7 @@ $('mok').addEventListener('click',()=>{const p=parseInt($('mpos').value,10);if(!
 $('mcancel').addEventListener('click',()=>$('mdlg').classList.remove('on'));
 $('medit').addEventListener('click',()=>{const k=S.emps.findIndex(e=>e.n===S.rank[MV].n);$('mdlg').classList.remove('on');if(k<0){toast('هذا الاسم غير موجود في قائمة الموظفين');return}openEmp(k)});
 $('mrem').addEventListener('click',()=>{const b=$('mrem');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الإخراج';return}delete b.dataset.sure;b.textContent='إخراج من الترتيب';
-  S.rank.splice(MV,1);$('mdlg').classList.remove('on');save();render();toast('أُخرج من الترتيب')});
+  S.rank[MV]={n:'',s:''};HL=MV+1;$('mdlg').classList.remove('on');save();render();toast('أُخرج من الترتيب وبقيت خانته شاغرة')});
 $('unr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ue){openEmp(S.emps.findIndex(x=>x.n===b.dataset.ue));return}
   if(b.id==='addall'){R.est.forEach((x,i)=>{if(x.st==='غير مُدرج في الترتيب'&&S.rank.length<MAXR)S.rank.push({n:S.emps[i].n,s:svScore(S.emps[i].n)})});save();render();return}
@@ -472,7 +482,7 @@ $('esave').addEventListener('click',()=>{const n=norm($('en').value);if(n.length
   if(EI==null){S.emps.push({...rec,o:null});if(S.rank.length<MAXR){S.rank.push({n,s:''});HL=S.rank.length}}else{const old=S.emps[EI].n;Object.assign(S.emps[EI],rec);if(old!==n)S.rank.forEach(r=>{if(r.n===old)r.n=n})}
   $('edlg').classList.remove('on');save();render();toast(EI==null?'أُضيف ✓ في آخر الترتيب، فاختر تقديره من القائمة الملونة':'تم الحفظ ✓',4000)});
 $('edel').addEventListener('click',()=>{const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد الحذف';return}delete b.dataset.sure;b.textContent='حذف';
-  const e=S.emps[EI];if(e.o)S.deleted.push(e.o);S.emps.splice(EI,1);S.rank=S.rank.filter(r=>r.n!==e.n);$('edlg').classList.remove('on');save();render();toast('حُذف الموظف')});
+  const e=S.emps[EI];if(e.o)S.deleted.push(e.o);S.emps.splice(EI,1);S.rank=S.rank.map(r=>r.n===e.n?{n:'',s:''}:r);$('edlg').classList.remove('on');save();render();toast('حُذف الموظف وبقيت خانته شاغرة')});
 
 function listEd(box,arr,max,onRename){
   box.innerHTML=arr.map((v,i)=>`<div class="r"><input value="${esc(v)}" data-li="${i}" maxlength="60"><button class="ib" data-lx="${i}" aria-label="حذف">✕</button></div>`).join('')||'<p class="note">لا توجد عناصر.</p>';
@@ -551,7 +561,8 @@ function readState(B,fname){
   const pct=['C','E','G','I','K'].map(c=>+B.val('dash',c+'5')||0);
   const plan=[];for(let i=0;i<NDEP;i++){const r=11+i;plan.push(['D','F','H'].map(c=>B.hasF('dash',c+r)?null:(+B.val('dash',c+r)||0)))}
   const emps=[];for(let r=5;r<5+MAXE;r++){const n=s(B.val('emp','C'+r));if(!n)continue;emps.push({n,t:s(B.val('emp','D'+r)),d:s(B.val('emp','E'+r)),s:s(B.val('emp','F'+r)),m:s(B.val('emp','G'+r)),o:n})}
-  const rank=[];for(let r=7;r<7+MAXR;r++){const n=s(B.val('rank','D'+r));if(!n)continue;const v=B.val('rank','I'+r);rank.push({n,s:v==null||v===''?'':+v})}
+  const rank=[];let last=6;for(let r=7;r<7+MAXR;r++){if(s(B.val('rank','D'+r)))last=r}
+  for(let r=7;r<=last;r++){const n=s(B.val('rank','D'+r));const v=B.val('rank','I'+r);rank.push(n?{n,s:v==null||v===''?'':+v}:{n:'',s:''})}
   return{v:1,file:fname,imported:new Date().toISOString(),pct,ranges:{from,max},depts,sections,managers,types,emps,rank,plan,deleted:[],snap:snap(B)}}
 function snap(B){let h=5381;const add=t=>{t=String(t??'');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;h=((h<<5)+h+124)|0};
   for(let r=5;r<5+MAXE;r++)['C','D','E','F','G'].forEach(c=>add(B.val('emp',c+r)));for(let r=7;r<7+MAXR;r++){add(B.val('rank','D'+r));add(B.val('rank','I'+r))}return h}
@@ -561,7 +572,7 @@ async function doImport(file){
   if(typeof DecompressionStream==='undefined'){toast('المتصفح قديم، يُرجى تحديثه أو استخدام Chrome');return}
   if(S&&!confirm('الاستيراد يستبدل بيانات التطبيق الحالية في هذا الجهاز ببيانات الملف. متابعة؟'))return;
   try{toast('جارٍ القراءة…');const B=await openBook(file),old=S;S=readState(B,file.name);if(old){S.rv=old.rv;S.sv=old.sv;S.svSeen=old.svSeen}save();PAGE='rank';go('rank');
-    toast(`تم الاستيراد ✓ — ${S.emps.length} موظف، ${S.rank.length} في الترتيب`,3500)}
+    toast(`تم الاستيراد ✓ — ${S.emps.length} موظف، ${S.rank.filter(r=>r.n).length} في الترتيب`,3500)}
   catch(e){console.error(e);toast('تعذّر قراءة الملف: '+(e.message||'تأكد أنه ملف التقديرات'),4000)}}
 document.querySelectorAll('.impf').forEach(i=>i.addEventListener('change',()=>{doImport(i.files[0]);i.value=''}));
 const dropz=document.querySelector('.drop');dropz.addEventListener('dragover',e=>e.preventDefault());dropz.addEventListener('drop',e=>{e.preventDefault();doImport(e.dataTransfer.files[0])});
