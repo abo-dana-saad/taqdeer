@@ -629,7 +629,8 @@ function applySv(sv){if(!S)return 0;S.sv=S.sv||{};S.svSeen=S.svSeen||{};let n=0;
   return n}
 function takeServer(d){const sv=S&&S.sv,seen=S&&S.svSeen;S=d.state;S.rv=d.v;if(!S.sv&&sv)S.sv=sv;if(!S.svSeen&&seen)S.svSeen=seen}
 async function push(){if(MODE!=='admin'||!S)return;if(SY.busy){schedPush();return}SY.busy=true;
-  try{const st=JSON.parse(JSON.stringify(S));const r=await gs({a:'ad_put',ak:AK,v:S.rv||0,state:st});
+  try{const st=JSON.parse(JSON.stringify(S));try{const C=compute();st.fin={};C.rows.forEach(x=>{if(x.e&&!(x.n in st.fin))st.fin[x.n]=[x.sc===''||x.sc==null?'':+x.sc,x.g>=0?GR[x.g]:'']})}catch(e){}
+    const r=await gs({a:'ad_put',ak:AK,v:S.rv||0,state:st});
     if(r.ok){S.rv=r.v;SY.dirty=false;SY.links=r.links||SY.links;SY.err='';SY.last=Date.now();saveLocal()}
     else if(r.err==='conflict'){takeServer(r);SY.dirty=false;const n=applySv(r.sv||[]);SY.links=r.links||[];saveLocal();render();toast('تحدثت البيانات من جهازك الثاني، وآخر تعديل سويته هنا ما انحفظ — أعده لو تحتاجه'+(n?` · و${n} درجة جديدة من المشرفين`:''),7000);if(n)schedPush()}
     else{SY.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّرت المزامنة'}}
@@ -655,11 +656,14 @@ function drawSup(){const box=$('supb');if(!box)return;
   box.innerHTML=`<div class="card"><h2>روابط المشرفين</h2>
     <p class="note">أرسل لكل مشرف رابطه. يشوف موظفينه فقط ويكتب درجاتهم، وتوصلك هنا وفي الترتيب تلقائيًا. أرقام الهوية لا تُرسل.</p>
     <p class="note">${SY.err?`<span class="bad">⚠ ${esc(SY.err)}</span>`:`<span class="ok">✓ متصل</span>`} · آخر مزامنة: ${fmtT(SY.last)} ${SY.dirty?'· <span class="bad">تعديلات لم تُرسل بعد</span>':''} <button class="fix" id="synow">تحديث الآن</button></p>
-    ${L.length?`<div class="tw"><table><thead><tr><th>المدير المقيّم</th><th>الموظفون</th><th>قيّم</th><th>الحالة</th><th>آخر دخول</th><th></th></tr></thead><tbody>${L.map(([m,k,done,seen],i)=>{const c=cnt(m).length,s=scored(m);
-      return`<tr><td class="l"><b>${esc(m)}</b></td><td>${c}</td><td class="${c&&s===c?'ok':''}">${s} من ${c}</td><td>${done?'<span class="chip c0">أنهى ✓</span>':seen?'<span class="chip c2">جاري</span>':'<span class="chip cn">لم يفتح</span>'}</td><td>${fmtT(seen)}</td>
+    ${L.length?`<div class="row" style="margin-bottom:8px"><button class="btn gh" data-all="1">🔒 إقفال الكل</button><button class="btn gh" data-all="0">🔓 فتح الكل</button></div>
+    <div class="tw"><table><thead><tr><th>المدير المقيّم</th><th>الموظفون</th><th>قيّم</th><th>الحالة</th><th>آخر دخول</th><th>إقفال</th><th>إظهار النتيجة</th><th></th></tr></thead><tbody>${L.map(([m,k,done,seen,lock,show],i)=>{const c=cnt(m).length,s=scored(m);
+      return`<tr><td class="l"><b>${esc(m)}</b></td><td>${c}</td><td class="${c&&s===c?'ok':''}">${s} من ${c}</td><td>${lock?'<span class="chip c1">مقفل 🔒</span>':done?'<span class="chip c0">أنهى ✓</span>':seen?'<span class="chip c2">جاري</span>':'<span class="chip cn">لم يفتح</span>'}</td><td>${fmtT(seen)}</td>
+      <td><button class="btn ${lock?'':'gh'}" data-lk="${i}" style="min-height:34px;padding:4px 10px">${lock?'🔒 مقفل':'🔓 مفتوح'}</button></td>
+      <td><button class="btn ${show?'':'gh'}" data-sh="${i}" style="min-height:34px;padding:4px 10px" ${lock?'':'disabled title="اقفل التقييم أولًا"'}>${show?'👁 ظاهرة':'مخفية'}</button></td>
       <td style="white-space:nowrap"><button class="btn" data-ls="${i}" style="min-height:34px;padding:4px 12px">إرسال</button> <button class="ib" data-lc="${i}" title="نسخ" aria-label="نسخ">⧉</button> <button class="ib" data-lr="${i}" title="تغيير الرابط" aria-label="تغيير الرابط">↻</button></td></tr>`}).join('')}</tbody></table></div>`
       :`<p class="note">${SY.ready?'لا يوجد مديرون مقيّمون في القوائم.':'جارٍ التحميل…'}</p>`}
-    <p class="note">↻ تغيير الرابط: يوقف الرابط القديم للمشرف ويعطيه رابط جديد.</p></div>
+    <p class="note">🔒 <b>إقفال</b>: المشرف يشوف درجاته بس وما يقدر يعدّلها، وتعديلاتك تبقى ثابتة. · 👁 <b>إظهار النتيجة</b>: بعد الإقفال، يشوف المشرف التقدير النهائي المعتمد لموظفينه. · ↻ <b>تغيير الرابط</b>: يوقف الرابط القديم ويعطيه رابط جديد.</p></div>
     <div class="card"><h2>رابط الإدارة</h2><p class="note">افتحه في جوالك أو أي جهاز ثاني لك عشان تشوف نفس البيانات. <b class="bad">لا ترسله لأحد</b>، لأنه يعطي كل الصلاحيات.</p>
     <button class="btn gh" id="admshare">إرسال رابط الإدارة لنفسي</button></div>
     <div class="card"><h2>إيقاف الربط في هذا الجهاز</h2><p class="note">يمسح رابط الإدارة والبيانات من هذا الجهاز فقط. البيانات في حسابك تبقى.</p><button class="btn dn" id="unlink">إيقاف الربط في هذا الجهاز</button></div>`;
@@ -669,6 +673,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#supb butt
   if(b.id==='admshare'){shareLink('رابط إدارة التقديرات','رابط إدارة التقديرات (خاص – لا تشاركه)',APP+'#admin-'+AK);return}
   if(b.id==='unlink'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة ثانية للتأكيد';return}
     try{localStorage.removeItem(AK_KEY);localStorage.removeItem(KEY)}catch(x){}location.replace(location.pathname);return}
+  const flag=async(o,msg)=>{b.disabled=true;if(SY.dirty)await push();const r=await gs(Object.assign({a:'ad_flags',ak:AK},o)).catch(()=>({}));if(r.ok){SY.links=r.links;drawSup();toast(msg)}else{toast('تعذّر — تأكد من الاتصال');b.disabled=false}};
+  if(b.dataset.all!=null){const on=b.dataset.all==='1';flag({m:'*',lock:on,...(on?{}:{show:false})},on?'تم إقفال تقييم جميع المشرفين 🔒':'تم فتح التقييم لجميع المشرفين 🔓');return}
+  if(b.dataset.lk!=null){const[m,,,,lock]=SY.links[+b.dataset.lk];flag({m,lock:!lock,...(lock?{show:false}:{})},lock?`فُتح التقييم لـ ${m} 🔓`:`أُقفل تقييم ${m} 🔒`);return}
+  if(b.dataset.sh!=null){const[m,,,,,show]=SY.links[+b.dataset.sh];flag({m,show:!show},show?`أُخفيت النتيجة عن ${m}`:`صار ${m} يشوف النتيجة النهائية 👁`);return}
   const i=b.dataset.ls??b.dataset.lc??b.dataset.lr;if(i==null)return;const[m,k]=SY.links[+i],url=APP+'#s-'+k;
   if(b.dataset.ls!=null)shareLink('تقييم الموظفين',`السلام عليكم، هذا رابط تقييم موظفيك (${m}). اكتب درجة كل موظف وتنحفظ تلقائيًا:`,url);
   else if(b.dataset.lc!=null){try{await navigator.clipboard.writeText(url);toast('نُسخ الرابط ✓')}catch(x){prompt('انسخ الرابط:',url)}}
@@ -676,7 +684,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#supb butt
     const r=await gs({a:'ad_relink',ak:AK,m}).catch(()=>({}));if(r.ok){SY.links=r.links;drawSup();toast('تغيّر الرابط ✓ أرسل الرابط الجديد للمشرف')}else toast('تعذّر تغيير الرابط')}});
 
 /* supervisor view */
-const SVS={m:'',emps:[],ranges:null,done:false,st:{},err:''};
+const SVS={m:'',emps:[],ranges:null,done:false,lock:false,show:false,st:{},err:''};
 const gOfScore=sc=>{if(sc===''||sc==null||!SVS.ranges)return -1;const R0=SVS.ranges;for(let g=0;g<5;g++){const from=R0.from[g],to=g===0?R0.max:r2(R0.from[g-1]-0.01);if(sc>=from&&sc<=to)return g}return -1};
 async function loadSv(){try{const r=await gs({a:'sv_get',k:SK});if(r.err){SVS.err=r.err==='auth'?'هذا الرابط غير صالح أو تم تغييره. اطلب رابطًا جديدًا من الإدارة.':r.err==='nostate'?'لم تُجهَّز البيانات بعد. حاول لاحقًا.':'تعذّر التحميل';}else Object.assign(SVS,r,{err:''})}
   catch(e){SVS.err='لا يوجد اتصال بالإنترنت. حاول مرة ثانية.'}renderSv()}
@@ -687,19 +695,20 @@ function renderSv(){$('nodata').hidden=true;$('tabs').style.display='none';$('sh
   $('sub').textContent='تقييم موظفي: '+SVS.m;
   const done=SVS.emps.filter(e=>e.sc!==''&&e.sc!=null).length,R0=SVS.ranges;
   b.innerHTML=`<div class="card"><h2>${esc(SVS.m)}</h2>
-    <p class="note">اكتب درجة كل موظف من 0 إلى ${R0.max}. الدرجة <b>تنحفظ تلقائيًا</b> أول ما تكتبها وتطلع من الخانة.</p>
+    ${SVS.lock?`<p class="note" style="background:var(--g1b);color:var(--g1);padding:8px 10px;border-radius:10px">🔒 <b>تم اعتماد التقييم.</b> تقدر تشوف الدرجات اللي كتبتها، والتعديل مقفل.${SVS.show?' وتحت كل موظف التقدير النهائي المعتمد.':''}</p>`:`<p class="note">اكتب درجة كل موظف من 0 إلى ${R0.max}. الدرجة <b>تنحفظ تلقائيًا</b> أول ما تكتبها وتطلع من الخانة.</p>`}
     <div class="sum5">${GR.map((g,i)=>{const to=i===0?R0.max:r2(R0.from[i-1]-0.01);return`<div class="c${i}"><b style="font-size:.95rem">${g}</b><small>${(+R0.from[i]).toFixed(2)} – ${(+to).toFixed(2)}</small></div>`}).join('')}</div>
     <p class="note" style="margin-top:10px">قيّمت <b class="${done===SVS.emps.length?'ok':''}">${done}</b> من ${SVS.emps.length}</p></div>
     <div class="card">${SVS.emps.map((e,i)=>{const g=gOfScore(e.sc),st=SVS.st[e.n]||'';return`<div class="it" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(e.n)}</b><small>${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>
+      ${SVS.show&&e.fin&&e.fin[1]?`<small style="color:var(--pri);font-weight:700">النتيجة النهائية: ${esc(e.fin[1])}${e.fin[0]!==''?' ('+(+e.fin[0]).toFixed(2)+')':''}</small>`:''}
       <small>${st==='s'?'جارٍ الحفظ…':st==='ok'?'<span class="ok">✓ محفوظ</span>':st==='x'?'<span class="bad">⚠ لم يُحفظ — اكتبها مرة ثانية</span>':''}</small></div>
-      <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${R0.max}" value="${e.sc??''}" data-sv="${i}" aria-label="درجة ${esc(e.n)}"><span class="chip ${g>=0?'c'+g:'cn'}" style="min-width:66px;justify-content:center">${g>=0?GR[g]:'—'}</span></div></div>`}).join('')||'<p class="note">لا يوجد موظفون مسجّلون باسمك.</p>'}</div>
-    <div class="card"><button class="btn" id="svdone" style="width:100%">${SVS.done?'✓ أنهيت التقييم — اضغط إذا تبي تعدّل':'أنهيت التقييم ✓'}</button>
-    <p class="note">${SVS.done?'وصل للإدارة إنك أنهيت. تقدر تعدّل الدرجات لين تعتمدها الإدارة.':'بعد ما تخلص اضغط الزر عشان تعرف الإدارة إنك أنهيت.'}</p></div>`;
+      <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${R0.max}" value="${e.sc??''}" data-sv="${i}" aria-label="درجة ${esc(e.n)}"${SVS.lock?' disabled':''}><span class="chip ${g>=0?'c'+g:'cn'}" style="min-width:66px;justify-content:center">${g>=0?GR[g]:'—'}</span></div></div>`}).join('')||'<p class="note">لا يوجد موظفون مسجّلون باسمك.</p>'}</div>
+    ${SVS.lock?'':`<div class="card"><button class="btn" id="svdone" style="width:100%">${SVS.done?'✓ أنهيت التقييم — اضغط إذا تبي تعدّل':'أنهيت التقييم ✓'}</button>
+    <p class="note">${SVS.done?'وصل للإدارة إنك أنهيت. تقدر تعدّل الدرجات لين تعتمدها الإدارة.':'بعد ما تخلص اضغط الزر عشان تعرف الإدارة إنك أنهيت.'}</p></div>`}`;
 }
 document.addEventListener('change',async e=>{const i=e.target.dataset.sv;if(i==null||MODE!=='sv')return;const emp=SVS.emps[+i],raw=e.target.value.trim();
   let v='';if(raw!==''){v=r2(+raw);if(!(v>=0&&v<=SVS.ranges.max)){toast(`الدرجة من 0 إلى ${SVS.ranges.max}`);e.target.value=emp.sc??'';return}}
   emp.sc=v;SVS.st[emp.n]='s';const y=scrollY;renderSv();scrollTo(0,y);
-  try{const r=await gs({a:'sv_set',k:SK,n:emp.n,sc:v});SVS.st[emp.n]=r.ok?'ok':'x';if(!r.ok)toast(r.err==='auth'?'الرابط غير صالح':'لم تُحفظ الدرجة')}catch(x){SVS.st[emp.n]='x';toast('لا يوجد اتصال — لم تُحفظ الدرجة')}
+  try{const r=await gs({a:'sv_set',k:SK,n:emp.n,sc:v});SVS.st[emp.n]=r.ok?'ok':'x';if(r.err==='locked'){toast('التقييم مقفل من الإدارة',4000);loadSv();return}if(!r.ok)toast(r.err==='auth'?'الرابط غير صالح':'لم تُحفظ الدرجة')}catch(x){SVS.st[emp.n]='x';toast('لا يوجد اتصال — لم تُحفظ الدرجة')}
   const y2=scrollY,f=document.activeElement?.dataset?.sv;renderSv();scrollTo(0,y2);if(f!=null)document.querySelector(`[data-sv="${f}"]`)?.focus()});
 document.addEventListener('click',async e=>{if(e.target.id!=='svdone')return;const d=!SVS.done;try{const r=await gs({a:'sv_done',k:SK,done:d});if(r.ok){SVS.done=d;renderSv();toast(d?'شكرًا ✓ وصل للإدارة إنك أنهيت':'تقدر تعدّل الحين')}}catch(x){toast('لا يوجد اتصال')}});
 if(MODE==='sv'){try{const mf={name:'تقييم الموظفين',short_name:'التقييم',id:'/taqdeer/?sv',start_url:APP+'#s-'+SK,scope:APP,display:'standalone',dir:'rtl',lang:'ar',background_color:'#f1f4f1',theme_color:'#0e5a3d',
