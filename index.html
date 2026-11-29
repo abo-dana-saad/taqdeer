@@ -284,6 +284,8 @@ try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 if(S&&S.quotaOff){S.qopen=Object.fromEntries(S.depts.map(d=>[d,[true,true]]));delete S.quotaOff}
 const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
 const r2=x=>Math.round(x*100)/100;
+// accepts 4.5 / 4,5 / ٤٫٥ / ۴٫۵
+const toNum=v=>{v=String(v??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫,،]/g,'.').replace(/\s/g,'');return v===''?'':(/^\d*\.?\d*$/.test(v)&&v!=='.'?+v:NaN)};
 
 /* ---------- calculations (mirror the workbook) ---------- */
 function slots(){
@@ -359,7 +361,7 @@ function drawRank(){
     h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
       <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
       <div class="nm"><div class="nmrow"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button></div><small class="info">${e&&e.t?`<span class="tb" style="--tc:${tColor(e.t)}">${esc(e.t)}</span> `:''}${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}${(()=>{const d=svPend(x);if(!d)return'';return`<span class="msg svp">📝 المشرف قيّمه: <b>${d.sg>=0?GR[d.sg]:'—'}</b> بدرجة <b>${d.v.toFixed(2)}</b><span class="bt"><button class="y" data-sva="${x.pos-1}">انقله</button><button class="k" data-svk="${x.pos-1}">اتركه كما هو</button></span></span>`})()}</div>
-      <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${S.ranges.max}" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
+      <div class="act"><input class="sc" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
       <select class="gsel ${x.g>=0?'c'+x.g:'cx'}" data-gs="${x.pos-1}" aria-label="تقدير ${esc(x.n)}">${x.g<0?'<option selected>خارج الخانات</option>':''}${GR.map((g,k)=>`<option value="${k}"${k===x.g?' selected':''}${sl.cnt[k]?'':' disabled'}>${g}</option>`).join('')}</select>
       <button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
   $('rlist').innerHTML=h||'<p class="note">لا نتائج.</p>';
@@ -419,7 +421,7 @@ $('rsort').addEventListener('click',()=>{const b=$('rsort');if(!b.dataset.sure){
   S.rank=S.rank.map((r,k)=>({r,k})).sort((a,b)=>ek(a.r)-ek(b.r)||(has(a.r)&&has(b.r)?(b.r.s-a.r.s)||(a.k-b.k):has(a.r)?-1:has(b.r)?1:a.k-b.k)).map(o=>o.r);save();render();toast('رُتّب الموظفون من الأعلى درجة، والتعادل يبقى على ترتيبه السابق',4000)});
 $('radd').addEventListener('click',()=>{if(S.emps.length>=MAXE){toast('الحد 200 موظف كما في الإكسل');return}openEmp(null)});
 $('rlist').addEventListener('change',e=>{const i=e.target.dataset.sc;if(i==null)return;const v=e.target.value.trim();
-  if(v===''){S.rank[+i].s=''}else{const n=r2(+v);if(!(n>=0&&n<=S.ranges.max)){toast(`الدرجة بين 0 و ${S.ranges.max}`);e.target.value=S.rank[+i].s??'';return}S.rank[+i].s=n}
+  if(v===''){S.rank[+i].s=''}else{const n=r2(toNum(v));if(!(n>=0&&n<=S.ranges.max)){toast(`الدرجة بين 0 و ${S.ranges.max}`);e.target.value=S.rank[+i].s??'';return}S.rank[+i].s=n}
   save();const y=window.scrollY;render();window.scrollTo(0,y);
   const nx=document.querySelector(`[data-sc="${+i+1}"]`);if(nx&&e.target===document.activeElement)nx.focus()});
 let MV=null;
@@ -764,12 +766,12 @@ function renderSv(){$('nodata').hidden=true;$('tabs').style.display='none';$('sh
     <div class="card"><div class="row" style="margin-bottom:8px;justify-content:space-between"><b>الموظفون (${SVS.emps.length})</b><button class="btn gh" id="svsort" style="min-height:36px;padding:4px 12px">${SVSORT?'↺ الترتيب الأصلي':'⇅ ترتيب حسب الدرجة'}</button></div>${SVS.emps.map((e,i)=>({e,i})).sort((a,b)=>{if(!SVSORT)return a.i-b.i;const x=a.e.sc,y=b.e.sc,hx=x!==''&&x!=null,hy=y!==''&&y!=null;return hx&&hy?(y-x)||(a.i-b.i):hx?-1:hy?1:a.i-b.i}).map(({e,i})=>{const g=gOfScore(e.sc),st=SVS.st[e.n]||'';const ov=SVS.lock?-1:svIsOver(e);return`<div class="it${g>=0?' g'+g:''}${ov>=0?' err':''}" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(e.n)}</b>${ov>=0?`<span class="msg">⚠ يتجاوز حد «${GR[ov]}» في ${esc(e.d)}؛ خفّض الدرجة أو خفّض غيره</span>`:''}<small>${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>
       ${SVS.show&&e.fin&&e.fin[1]?`<small style="color:var(--pri);font-weight:700">النتيجة النهائية: ${esc(e.fin[1])}${e.fin[0]!==''?' ('+(+e.fin[0]).toFixed(2)+')':''}</small>`:''}
       <small>${st==='s'?'جارٍ الحفظ…':st==='ok'?'<span class="ok">✓ محفوظ</span>':st==='x'?'<span class="bad">⚠ لم تُحفظ، أعد كتابتها</span>':''}</small></div>
-      <div class="act"><input class="sc" type="number" inputmode="decimal" step="0.01" min="0" max="${R0.max}" value="${e.sc??''}" data-sv="${i}" aria-label="درجة ${esc(e.n)}"${SVS.lock?' disabled':''}><span class="chip ${g>=0?'c'+g:'cn'}" style="min-width:66px;justify-content:center">${g>=0?GR[g]:'—'}</span></div></div>`}).join('')||'<p class="note">لا يوجد موظفون مسجّلون باسمك.</p>'}</div>
+      <div class="act"><input class="sc" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${e.sc??''}" data-sv="${i}" aria-label="درجة ${esc(e.n)}"${SVS.lock?' disabled':''}><span class="chip ${g>=0?'c'+g:'cn'}" style="min-width:66px;justify-content:center">${g>=0?GR[g]:'—'}</span></div></div>`}).join('')||'<p class="note">لا يوجد موظفون مسجّلون باسمك.</p>'}</div>
     ${SVS.lock?'':`<div class="card"><button class="btn" id="svdone" style="width:100%" ${svOver().length&&!SVS.done?'disabled':''}>${SVS.done?'✓ أنهيتَ التقييم — اضغط هنا للتعديل':'أنهيت التقييم ✓'}</button>
     <p class="note">${SVS.done?'أُبلغت الإدارة بإنهائك التقييم، ويمكنك تعديل الدرجات إلى أن تعتمدها الإدارة.':(svOver().length?'لا يمكن إنهاء التقييم قبل الالتزام بالحد المسموح لكل إدارة.':'بعد الانتهاء اضغط الزر لإبلاغ الإدارة بإنهاء التقييم.')}</p></div>`}`;
 }
 document.addEventListener('change',async e=>{const i=e.target.dataset.sv;if(i==null||MODE!=='sv')return;const emp=SVS.emps[+i],raw=e.target.value.trim();
-  let v='';if(raw!==''){v=r2(+raw);if(!(v>=0&&v<=SVS.ranges.max)){toast(`الدرجة من 0 إلى ${SVS.ranges.max}`);e.target.value=emp.sc??'';return}}
+  let v='';if(raw!==''){v=r2(toNum(raw));if(!(v>=0&&v<=SVS.ranges.max)){toast(`الدرجة من 0 إلى ${SVS.ranges.max}`);e.target.value=emp.sc??'';return}}
   const prev=emp.sc;emp.sc=v;SVS.st[emp.n]='s';const y=scrollY;renderSv();scrollTo(0,y);
   try{const r=await gs({a:'sv_set',k:SK,n:emp.n,sc:v});SVS.st[emp.n]=r.ok?'ok':'x';if(r.q)SVS.q=r.q;
     if(r.err==='quota'){emp.sc=prev;SVS.st[emp.n]='';toast(`لا يمكن: اكتملت حصة «${GR[r.g]}» في ${r.d} (${r.cap})، وفق خطة الإدارة`,6000)}else if(r.err==='locked'){toast('التقييم مقفل من الإدارة',4000);loadSv();return}else if(!r.ok)toast(r.err==='auth'?'الرابط غير صالح':'لم تُحفظ الدرجة')}catch(x){SVS.st[emp.n]='x';toast('لا يوجد اتصال — لم تُحفظ الدرجة')}
