@@ -129,35 +129,47 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .sum5 div{border-radius:12px;padding:8px 6px;text-align:center}
 .sum5 b{display:block;font-size:1.2rem}.sum5 small{font-size:.72rem;display:block}
 @media(max-width:640px){.sum5{gap:4px}.sum5 div{padding:6px 2px}.sum5 b{font-size:1.05rem}.sum5 small{font-size:.66rem}.hin h1{font-size:1.15rem}.it{grid-template-columns:auto 1fr}.it .act{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}.it .act .gsel{margin-inline-end:auto;order:-1}}
-.org{direction:rtl;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.org{direction:rtl;color:#222}
 .org .ohd{display:flex;align-items:center;gap:12px;padding:4px 2px 8px}
 .org .ohd img{height:64px;width:auto}
 .org .ohd b{display:block;font-size:1.25rem;color:#197860}
 .org .ohd span{font-size:.9rem;color:#595959;font-weight:600}
 .org .ogold{height:5px;background:#ffbd04;border-radius:3px;margin:0 0 12px}
-.org .ob{border-radius:5px;padding:6px 8px;color:#fff;text-align:center}
+.org .ob{position:relative;border-radius:5px;padding:6px 8px;color:#fff;text-align:center}
 .org .ot{font-weight:600;font-size:.86rem}
-.org .os{font-size:.74rem;margin-top:2px;opacity:.95}
-.org .pr{background:#00b050;min-width:180px}.org .pr .ot{font-size:1rem}
+.org .os{font-size:.74rem;margin-top:2px}
+.org .pr{background:#00b050;min-width:200px}.org .pr .ot{font-size:1rem}
 .org .gr{background:#595959}
 .org .ol{background:#3c5a18}
-.org .off{background:#595959;opacity:.35}
+.org .off{background:#cbcbcb}
 .org .och{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px}
-.org .oe{font:inherit;border:0;cursor:pointer;background:rgba(255,255,255,.93);color:#222;border-radius:999px;padding:0 8px;font-size:.72rem;line-height:1.7}
-.org .os .oe{background:none;color:#fff;padding:0;font-weight:600;font-size:.74rem;text-decoration:underline dotted;text-underline-offset:3px}
-.org .oe:hover{outline:2px solid #ffbd04}
+.org .oe{font:inherit;border:0;cursor:pointer;background:#fff;color:#222;border-radius:999px;padding:0 8px;font-size:.72rem;line-height:1.7}
+.org .os .oe{background:none;color:#fff;padding:0;font-weight:600;font-size:.74rem}
+.org .oe:hover{box-shadow:0 0 0 2px #ffbd04}
 .org .orow{display:flex;gap:8px;justify-content:center;align-items:flex-start}
-.org .ocol,.org .odp{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.org .ovl{width:0;height:12px;border-right:2px solid #8a8a8a;margin:0 auto}
+.org .ln{position:absolute;background:#8a8a8a;display:block}
+.org .ovl{width:2px;height:14px;background:#8a8a8a;margin:0 auto}
+.org .otw{position:relative;display:flex;gap:24px;align-items:flex-start}
+.org .otw>.ln{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
+.org .otw>.ocol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.org .otw .sr{right:auto;left:-12px;top:50%;width:12px;height:2px;margin-top:-1px}
+.org .otw .sl{left:auto;right:-12px;top:50%;width:12px;height:2px;margin-top:-1px}
+.org .otw .orow{gap:12px}
+.org .otw .orow>.ob{flex:1}
+.org .amr{display:flex;justify-content:center}.org .amr>.ob{width:62%}
+.org .o3w{position:relative;padding-top:16px;display:flex;gap:10px;align-items:flex-start}
+.org .o3w>.ln{top:0;height:2px;right:calc((100% - 20px)/7);left:calc((100% - 20px)/7)}
+.org .odp{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+.org .odp.wd{flex:1.5}
+.org .odp>.ln{top:-16px;height:16px;left:50%;width:2px;margin-left:-1px}
+.org .osec{display:flex;flex-direction:column;gap:6px;padding-right:14px;margin-top:6px}
+.org .osec .ln.v{right:-9px;top:-6px;width:2px;height:calc(100% + 6px)}
+.org .osec .ob:last-child .ln.v{height:22px}
+.org .osec .ln.h{right:-9px;top:14px;width:9px;height:2px}
 .org .oun{margin-top:12px;border:1.5px dashed var(--ex);border-radius:8px;padding:8px;color:var(--ex);font-size:.8rem;text-align:center}
 .org .oun .oe{background:var(--exbg);color:var(--ex)}
-@media(max-width:700px){.org .o2,.org .o3,.org .oam{flex-direction:column;align-items:stretch}.org .ohd img{height:50px}.org .ohd b{font-size:1.05rem}}
-@media print{@page{size:A4 landscape;margin:7mm}
-body.porg{padding:0!important;background:#fff!important}
-body.porg header,body.porg nav,body.porg .toast,body.porg .dlg,body.porg .oprint,body.porg .oun{display:none!important}
-body.porg main{margin:0!important;max-width:none!important;padding:0!important}
-body.porg #p-org .card{box-shadow:none;border:0;padding:0;margin:0}
-body.porg .org .oe{outline:0!important}body.porg .org .os .oe{text-decoration:none}}
+.orgx .ot,.orgx .os,.orgx .oe{white-space:nowrap}
+@media(max-width:700px){#org .otw,#org .o3w{flex-direction:column;align-items:stretch;padding-top:0;gap:8px}#org .otw>.ln,#org .o3w>.ln,#org .odp>.ln,#org .otw .sr,#org .otw .sl{display:none}#org .amr>.ob{width:100%}#org .ohd img{height:50px}#org .ohd b{font-size:1.05rem}}
 </style>
 </head>
 <body>
@@ -236,7 +248,7 @@ body.porg .org .oe{outline:0!important}body.porg .org .os .oe{text-decoration:no
 
 <section class="page" id="p-org" hidden>
   <div class="card">
-    <div class="row oprint" style="justify-content:space-between;margin-bottom:10px"><p class="note" style="margin:0">اضغط اسم الموظف لتعديل إدارته أو قسمه، فينتقل في الهيكل مباشرة.</p><button class="btn gh" id="orgpr">🖨 طباعة الهيكل</button></div>
+    <div class="row oprint" style="justify-content:space-between;margin-bottom:10px"><p class="note" style="margin:0">اضغط اسم الموظف لتعديل إدارته أو قسمه، فينتقل في الهيكل مباشرة.</p><button class="btn gh" id="orgpng">🖼 حفظ كصورة</button></div>
     <div class="org" id="org"></div>
   </div>
 </section>
@@ -584,20 +596,44 @@ function orgBuild(){const M={},U=[];Object.keys(ORG).forEach(k=>M[k]={h:[],e:[]}
   return{M,U}}
 function drawOrg(){const{M,U}=orgBuild(),cnt=k=>M[k].h.length+M[k].e.length,on=k=>k==='pres'||cnt(k)>0||(ORG_KIDS[k]||[]).some(c=>cnt(c)>0);
   const nm=x=>`<button class="oe" data-oe="${x.i}" title="${esc(x.n)}">${esc(orgShort(x.n))}</button>`;
-  const box=(k,cls,st)=>`<div class="ob ${on(k)?cls:'off'}"${st?` style="${st}"`:''}><div class="ot">${esc(ORG[k][0])}</div>${M[k].h.map(x=>`<div class="os">${esc(x.hl)}: ${nm(x)}</div>`).join('')}${M[k].e.length?`<div class="och">${M[k].e.map(nm).join('')}</div>`:''}</div>`;
-  const dep=(k)=>`<div class="odp">${box(k,'ol')}${ORG_KIDS[k].map(c=>box(c,'gr')).join('')}</div>`;
+  const box=(k,cls,ln='')=>`<div class="ob ${on(k)?cls:'off'}">${ln}<div class="ot">${esc(ORG[k][0])}</div>${M[k].h.map(x=>`<div class="os">${esc(x.hl)}: ${nm(x)}</div>`).join('')}${M[k].e.length?`<div class="och">${M[k].e.map(nm).join('')}</div>`:''}</div>`;
+  const R='<i class="ln sr"></i>',Lf='<i class="ln sl"></i>',T='<i class="ln v"></i><i class="ln h"></i>';
+  const dep=(k,w)=>`<div class="odp${w?' wd':''}"><i class="ln"></i>${box(k,'ol')}<div class="osec">${ORG_KIDS[k].map(c=>box(c,'gr',T)).join('')}</div></div>`;
   $('org').innerHTML=`<div class="ohd"><img src="${ORG_LOGO}" alt="شعار وزارة العدل"><div><b>المحكمة العامة بالمجمعة</b><span>الهيكل التنظيمي</span></div></div><div class="ogold"></div>
   <div class="orow">${box('pres','pr')}</div><div class="ovl"></div>
-  <div class="orow o2"><div class="ocol">${box('off','gr')}${box('dw','gr')}${box('perf','gr')}${box('exe','gr')}</div>
-    <div class="ocol"><div class="orow" style="gap:5px">${box('ast','gr','flex:2')}${box('asto','gr','flex:1')}</div>${box('tech','gr')}${box('jud','gr')}</div></div>
-  <div class="ovl"></div><div class="orow oam">${box('am','ol','flex:1;max-width:640px')}${box('tns','gr','min-width:170px')}</div><div class="ovl"></div>
-  <div class="orow o3">${dep('svc')}${dep('isn')}${dep('cla')}</div>
+  <div class="otw"><i class="ln"></i><div class="ocol">${box('off','gr',R)}${box('dw','gr',R)}${box('perf','gr',R)}${box('exe','gr',R)}</div>
+    <div class="ocol"><div class="orow">${box('ast','gr',Lf)}${box('asto','gr',Lf)}</div>${box('tech','gr',Lf)}${box('jud','gr',Lf)}</div></div>
+  <div class="ovl"></div><div class="amr">${box('am','ol')}</div>
+  <div class="otw"><i class="ln"></i><div class="ocol"></div><div class="ocol" style="align-items:flex-start;padding:8px 0 2px">${box('tns','gr',Lf)}</div></div>
+  <div class="o3w"><i class="ln"></i>${dep('svc')}${dep('isn',1)}${dep('cla')}</div>
   ${U.length?`<div class="oun"><b>موظفون لم يُحدَّد مكانهم في الهيكل (${U.length})</b><br>إدارتهم أو قسمهم لا يطابق مسميات الهيكل. اضغط الاسم لتعديله.<div class="och">${U.map(nm).join('')}</div></div>`:''}`}
 $('org').addEventListener('click',e=>{const b=e.target.closest('[data-oe]');if(b)openEmp(+b.dataset.oe)});
-$('orgpr').addEventListener('click',()=>{const o=$('org'),t=document.title;document.body.classList.add('porg');o.style.zoom='';
-  const W=1060,H=735,r=o.getBoundingClientRect(),z=Math.min(1,W/r.width,H/r.height);if(z<1)o.style.zoom=z.toFixed(3);
-  document.title='الهيكل التنظيمي - المحكمة العامة بالمجمعة';
-  const end=()=>{document.body.classList.remove('porg');o.style.zoom='';document.title=t;removeEventListener('afterprint',end)};addEventListener('afterprint',end);window.print()});
+/* paint the chart onto a canvas (no external libraries) */
+async function orgCanvas(W=1500,SC=2){try{await document.fonts.ready}catch(e){}
+  const box=document.createElement('div');box.className='orgx';box.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;background:#fff;padding:26px 30px`;
+  const cl=$('org').cloneNode(true);cl.removeAttribute('id');cl.querySelector('.oun')?.remove();box.appendChild(cl);document.body.appendChild(box);
+  try{const im=cl.querySelector('img');if(im&&im.decode)await im.decode()}catch(e){}
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const B=box.getBoundingClientRect(),cv=document.createElement('canvas');cv.width=Math.ceil(B.width*SC);cv.height=Math.ceil(B.height*SC);
+  const c=cv.getContext('2d');c.scale(SC,SC);c.fillStyle='#fff';c.fillRect(0,0,B.width,B.height);
+  const rr=(x,y,w,h,r)=>{c.beginPath();if(r&&c.roundRect)c.roundRect(x,y,w,h,Math.min(r,h/2,w/2));else c.rect(x,y,w,h);c.fill()};
+  const clear=v=>!v||v==='transparent'||/rgba\([^)]*,\s*0\)$/.test(v);
+  const walk=el=>{const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;
+    const r=el.getBoundingClientRect(),x=r.left-B.left,y=r.top-B.top;
+    if(el!==box&&!clear(cs.backgroundColor)){c.fillStyle=cs.backgroundColor;rr(x,y,r.width,r.height,parseFloat(cs.borderTopLeftRadius)||0)}
+    if(el.tagName==='IMG'){try{c.drawImage(el,x,y,r.width,r.height)}catch(e){}return}
+    for(const n of el.childNodes){if(n.nodeType===1){walk(n);continue}if(n.nodeType!==3)continue;const t=n.textContent.replace(/\s+/g,' ').trim();if(!t)continue;
+      const rg=document.createRange();rg.selectNodeContents(n);const rs=[...rg.getClientRects()].filter(q=>q.width>0);if(!rs.length)continue;
+      const rt=Math.max(...rs.map(q=>q.right)),tp=Math.min(...rs.map(q=>q.top)),bt=Math.max(...rs.map(q=>q.bottom));
+      c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';
+      c.fillText(t,rt-B.left,(tp+bt)/2-B.top+parseFloat(cs.fontSize)*.06)}};
+  walk(box);box.remove();return cv}
+$('orgpng').addEventListener('click',async()=>{const b=$('orgpng');if(b.disabled)return;b.disabled=true;
+  try{const cv=await orgCanvas(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;
+    const fn='الهيكل التنظيمي - المحكمة العامة بالمجمعة.png',f=new File([blob],fn,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('تم حفظ الصورة ✓')}
+  catch(e){toast('تعذّر إنشاء الصورة')}finally{b.disabled=false}});
 
 function go(p){PAGE=p;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render();if(!HL)window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
