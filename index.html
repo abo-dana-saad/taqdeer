@@ -865,8 +865,8 @@ function recHTML(p,cfg,o,asig){const a=(o&&o.ach)||[],rows=a.map((t,i)=>`<div cl
   <div class="rzb"><div class="rzt">سجل الإنجاز ${esc(cfg.yr)}</div>
   <div class="rzi"><div><span>الاسم:</span> ${esc(p.n)}</div><div><span>الإدارة:</span> ${esc(p.d||'—')}</div><div><span>القسم:</span> ${esc(p.s&&p.s!==p.d?p.s:'—')}</div><div class="gd">التقدير: ممتاز</div></div>
   <div class="rzk">أبرز الإنجازات</div><div class="rza">${rows}</div>
-  <div class="rzs"><div><span>المشرف المباشر</span><br>${esc(p.self?cfg.amin:(p.m||''))}${o&&o.ss?`<img src="${o.ss}" alt="توقيع المشرف">`:'<br>التوقيع ..............'}</div><div><span>${esc(cfg.ttl||CRD.ttl)} (اعتماد)</span><br>${esc(cfg.amin||'')}${asig?`<img src="${asig}" alt="توقيع أمين المحكمة">`:'<br>التوقيع ..............'}</div></div></div></div>`}
-function crtPeople(){if(!S)return[];const C=compute(),seen=new Set(),out=[];C.rows.forEach(x=>{if(!x.e||seen.has(x.n)||!(x.g===0||x.g===1))return;seen.add(x.n);out.push({n:x.n,g:x.g,d:x.e.d||'',s:x.e.s||'',t:x.e.t||'',m:x.e.m||'',self:x.g===0&&!!(S.crtSelf||{})[x.n]})});return out}
+  <div class="rzs"><div><span>المشرف المباشر</span><br>${esc(p.self?cfg.amin:(p.rm||p.m||''))}${o&&o.ss?`<img src="${o.ss}" alt="توقيع المشرف">`:'<br>التوقيع ..............'}</div><div><span>${esc(cfg.ttl||CRD.ttl)} (اعتماد)</span><br>${esc(cfg.amin||'')}${asig?`<img src="${asig}" alt="توقيع أمين المحكمة">`:'<br>التوقيع ..............'}</div></div></div></div>`}
+function crtPeople(){if(!S)return[];const C=compute(),seen=new Set(),out=[];C.rows.forEach(x=>{if(!x.e||seen.has(x.n)||!(x.g===0||x.g===1))return;seen.add(x.n);{const by=x.g===0?((S.crtBy||{})[x.n]||((S.crtSelf||{})[x.n]?'__me__':'')):'';out.push({n:x.n,g:x.g,d:x.e.d||'',s:x.e.s||'',t:x.e.t||'',m:x.e.m||'',by,self:by==='__me__',rm:by&&by!=='__me__'?by:(x.e.m||'')})}});return out}
 const crRow=n=>CRS.rows[n]||{ach:[],ss:'',sn:'',ca:0,ra:0};
 async function crtLoad(){CRS.err='';try{const r=await gs({a:'ad_crt',ak:AK});if(r.ok){CRS.rows=r.rows||{};CRS.open=!!r.open;CRS.asig=r.asig||'';CRS.ld=true}else CRS.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّر التحميل'}catch(e){CRS.err='لا يوجد اتصال'}if(PAGE==='crt')drawCrt()}
 function prev(html,w,h,max=760,wm){const z=Math.min(1,max/w);return`<div class="cpv" style="height:${Math.round(h*z)+16}px"><div class="${wm?'cwm':''}" style="width:${Math.floor(w*z)}px;height:${Math.round(h*z)}px;margin:0 auto;overflow:hidden;--wf:${Math.round(w*z/11)}px"><div style="width:${w}px;transform:scale(${z});transform-origin:top right">${html}</div></div></div>`}
@@ -876,7 +876,9 @@ function drawCrt(){const box=$('crtb');if(!box)return;
   const cfg=crtCfg(),P=crtPeople(),ex=P.filter(p=>p.g===0),vg=P.filter(p=>p.g===1);
   const cA=P.filter(p=>crRow(p.n).ca).length,rS=ex.filter(p=>crRow(p.n).ss).length,rA=ex.filter(p=>crRow(p.n).ra).length;
   const st=p=>{const o=crRow(p.n);let h=`<span class="chip ${o.ca?'c0':'cn'}">الشهادة: ${o.ca?'معتمدة ✓':'غير معتمدة'}</span>`;
-    if(p.g===0)h+=` <span class="chip ${o.ra?'c0':o.ss?'c1':o.ach.length?'c2':'cn'}">السجل: ${o.ra?'معتمد ✓':p.self?(o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيعك`:'تعبّئه أنت'):o.ss?'وقّعه المشرف — بانتظارك':o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيع المشرف`:'فارغ'}</span>`;return h};
+    if(p.g===0)h+=` <span class="chip ${o.ra?'c0':o.ss?'c1':o.ach.length?'c2':'cn'}">السجل: ${o.ra?'معتمد ✓':p.self?(o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيعك`:'تعبّئه أنت'):o.ss?`وقّعه ${esc(o.sn||'المشرف')} — بانتظارك`:o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيع ${esc(p.rm)}`:`فارغ — يعبّئه ${esc(p.rm)}`}</span>`;return h};
+  const MGS=[...new Set([...(S.managers||[]),...S.emps.map(e=>e.m)].filter(Boolean))];
+  const bySel=(p,i)=>`<select data-cb="${i}" aria-label="من يعبّئ سجل ${esc(p.n)}" style="max-width:190px"><option value=""${!p.by?' selected':''}>يعبّئه: ${esc(p.m||'مشرفه')}</option>${MGS.filter(m=>m!==p.m).map(m=>`<option value="${esc(m)}"${p.by===m?' selected':''}>يعبّئه: ${esc(m)}${m===p.n?' (بنفسه)':''}</option>`).join('')}<option value="__me__"${p.self?' selected':''}>يعبّئه: أنا</option></select>`;
   box.innerHTML=`${CRS.err?`<div class="card"><p class="note bad">⚠ ${esc(CRS.err)}</p><button class="btn gh" data-cr="reload">إعادة المحاولة</button></div>`:''}
   <div class="card"><h2>الشهادات وسجل الإنجاز</h2>
   <p class="note">تُبنى على <b>تقديرك أنت</b> في الترتيب: <b>ممتاز</b> ← شهادة شكر وتقدير وسجل إنجاز يعبّئه المشرف، و<b>جيد جدا</b> ← شهادة شكر. وإذا تغيّر تقدير موظف تتغيّر معه تلقائيًا.</p>
@@ -890,14 +892,19 @@ function drawCrt(){const box=$('crtb');if(!box)return;
    <button class="btn gh" data-cr="sig">✍️ ${CRS.asig?'تغيير التوقيع':'حفظ توقيعي'}</button>${CRS.asig?'<button class="btn gh" data-cr="nosig">حذف التوقيع</button>':''}</div>
    <p class="note">يُحفظ توقيعك في حسابك، ويظهر فقط على ما تعتمده أنت.</p></div>
   <div class="card"><h2>سجل الإنجاز عند المشرفين</h2>
-   <p class="note">☑ <b>أنا المشرف</b> بجانب الموظف الممتاز: تعبّئ سجله وتوقّعه أنت بصفتك مشرفه، ولا يظهر في رابط مشرفه.</p>
+   <p class="note"><b>«يعبّئه»</b> بجانب كل ممتاز: تختار من يكتب سجل إنجازه ويوقّعه — مشرفه في التقييم (الافتراضي)، أو مشرف آخر، أو الموظف نفسه إن كان مشرفًا له رابط، أو <b>أنا</b>. ولا يغيّر هذا المقيّم ولا الحصص ولا القفل في التقييم.</p>
    <p class="note">عند الفتح، يظهر لكل مشرف في <b>رابطه نفسه</b> (من صفحة «المشرفون») قسم «سجل الإنجاز» لموظفيه الحاصلين على ممتاز فقط؛ يكتب إنجازاتهم ويوقّع. وإذا عدّل بعد اعتمادك يُلغى اعتمادك تلقائيًا.</p>
    <div class="crow"><button class="btn ${CRS.open?'':'gh'}" data-cr="open">${CRS.open?'🔓 مفتوح للمشرفين — اضغط للإقفال':'🔒 مقفل — اضغط لفتحه للمشرفين'}</button><span class="note" style="margin:0">وقّعه المشرفون: <b>${rS}</b> من ${ex.length}</span></div></div>
   <div class="card"><div class="crow" style="justify-content:space-between;margin-bottom:8px"><b>الموظفون (${P.length})</b><button class="btn gh" data-cr="reload" style="min-height:36px;padding:4px 12px">↻</button></div>
    <div class="crow" style="margin-bottom:10px"><button class="btn" data-cr="okc">✔ اعتماد كل الشهادات</button><button class="btn gh" data-cr="okr">✔ اعتماد السجلات الموقّعة</button><button class="btn gh" data-cr="pdfall">📄 PDF للمعتمد</button><button class="btn gh" data-cr="prall">🖨 طباعة المعتمد</button></div>
    ${P.map((p,i)=>`<div class="it g${p.g}" style="grid-template-columns:1fr auto"><div class="nm"><b>${esc(p.n)}</b><small>${esc([dep(p),p.m?'المشرف: '+p.m:''].filter(Boolean).join(' · '))}</small><div style="margin-top:4px">${st(p)}</div></div>
-    <div class="act">${p.g===0?`<button class="btn ${p.self?'':'gh'}" data-cs="${i}" style="min-height:36px;padding:4px 10px" title="تعبّئ سجله وتوقّعه أنت بدل المشرف">${p.self?'☑':'☐'} أنا المشرف</button>`:''}<span class="chip c${p.g}">${GR[p.g]}</span><button class="btn gh" data-cv="${i}" style="min-height:36px;padding:4px 12px">فتح</button></div></div>`).join('')||'<p class="note">لا يوجد موظفون بتقدير ممتاز أو جيد جدا في الترتيب.</p>'}</div>`;
+    <div class="act">${p.g===0?bySel(p,i):''}<span class="chip c${p.g}">${GR[p.g]}</span><button class="btn gh" data-cv="${i}" style="min-height:36px;padding:4px 12px">فتح</button></div></div>`).join('')||'<p class="note">لا يوجد موظفون بتقدير ممتاز أو جيد جدا في الترتيب.</p>'}</div>`;
 }
+document.addEventListener('change',async e=>{const i=e.target.dataset.cb;if(i==null||MODE!=='admin'||!S)return;const p=crtPeople()[+i],v=e.target.value,o=crRow(p.n);
+  if(o.ss&&!confirm(`سجل ${p.n} موقّع${o.ra?' ومعتمد':''}. تغيير من يعبّئه يلغي التوقيع${o.ra?' والاعتماد':''} ويبقي الإنجازات المكتوبة. متابعة؟`)){e.target.value=p.by;return}
+  S.crtBy=S.crtBy||{};S.crtSelf=S.crtSelf||{};delete S.crtSelf[p.n];if(v)S.crtBy[p.n]=v;else delete S.crtBy[p.n];save();
+  if(o.ss){const r=await gs({a:'ad_crt_set',ak:AK,n:p.n,ach:o.ach,clr:1}).catch(()=>({}));if(r.ok)CRS.rows[p.n]=r.row}
+  drawCrt();toast(`${p.n}: يعبّئ سجله ${v==='__me__'?'أنت':(v||p.m)}`)});
 document.addEventListener('change',e=>{const id=e.target.id;if(!S||!['cr_court','cr_amin','cr_yr','cr_ttl'].includes(id))return;S.crt=Object.assign(crtCfg(),{[id.slice(3)]:e.target.value.trim()});save();toast('حُفظ ✓')});
 /* signature pad */
 let SGCB=null;
@@ -970,8 +977,8 @@ async function crOk(ns,kind,on,b){if(on&&!CRS.asig){sigPad('احفظ توقيع�
   if(b)b.disabled=true;try{const r=await gs({a:'ad_crt_ok',ak:AK,ns,kind,on}).catch(()=>({}));if(!r.ok){toast(r.err==='nosig'?'احفظ توقيعك أولًا':'تعذّر التنفيذ، تأكد من الاتصال');return}
     Object.assign(CRS.rows,r.rows||{});const n=Object.keys(r.rows||{}).length;toast(on?`اعتُمد ${n} ✓${r.skip&&r.skip.length?` · ${r.skip.length} لم يوقّعها المشرف بعد`:''}`:'أُلغي الاعتماد')}
   finally{if(b)b.disabled=false;drawCrt();if($('crd').classList.contains('on'))drawCrd()}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],[data-cv],[data-cd],[data-cs]');if(!b||MODE!=='admin')return;
-  if(b.dataset.cs!=null){const p=crtPeople()[+b.dataset.cs];S.crtSelf=S.crtSelf||{};if(p.self)delete S.crtSelf[p.n];else S.crtSelf[p.n]=1;save();drawCrt();toast(p.self?`${p.n}: يعبّئ سجله مشرفه ${p.m||''}`:`${p.n}: تعبّئ سجله وتوقّعه أنت`);return}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],[data-cv],[data-cd]');if(!b||MODE!=='admin')return;
+
   if(b.dataset.cv!=null){openCr(crtPeople()[+b.dataset.cv]);return}
   const c=b.dataset.cr,d=b.dataset.cd,P=crtPeople();
   if(c==='reload'){CRS.ld=false;CRS.err='';drawCrt();return}
@@ -999,7 +1006,7 @@ async function loadRec(){try{const r=await gs({a:'sv_rec',k:SK});if(r.ok){SVR.op
 function recCard(){if(!SVR.open||!SVR.emps.length)return'';
   return`<div class="card" id="svrec"><h2>سجل الإنجاز</h2><p class="note">لموظفيك الحاصلين على تقدير <b>ممتاز</b>. اكتب أبرز إنجازات كل موظف (كل إنجاز في سطر، حتى 8)، ثم اضغط «حفظ وتوقيع». وأي تعديل بعد التوقيع يُلغي توقيعك واعتماد أمين المحكمة، فتوقّع من جديد.</p>
   ${SVR.emps.map((e,i)=>{const t=SVR.dr[e.n]!=null?SVR.dr[e.n]:e.ach.join('\n'),ch=t.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')!==e.ach.join('\n'),s=SVR.st[e.n]||'';
-    return`<div class="it g0" style="grid-template-columns:1fr;margin-bottom:10px"><div class="nm"><b>${esc(e.n)}</b><small>${esc(dep(e))}</small>
+    return`<div class="it g0" style="grid-template-columns:1fr;margin-bottom:10px"><div class="nm"><b>${esc(e.n)}${e.n===SVS.m?' <span class="chip c1">سجلك</span>':''}</b><small>${esc(dep(e))}</small>
     <div style="margin:4px 0">${e.ss&&!ch?'<span class="chip c0">موقّع ✓</span>':'<span class="chip cn">غير موقّع</span>'} ${e.ra&&!ch?'<span class="chip c0">معتمد من أمين المحكمة ✓</span>':''}${ch?' <span class="chip c2">تعديلات لم تُحفظ</span>':''}</div>
     <textarea class="ach" data-ra="${i}" placeholder="مثال: إنجاز ... معاملة خلال الربع الأول">${esc(t)}</textarea>
     <div class="crow" style="margin-top:6px"><button class="btn" data-rs="${i}">✍️ حفظ وتوقيع</button><button class="btn gh" data-rv="${i}">حفظ دون توقيع</button><button class="btn gh" data-rp="${i}">معاينة</button><small class="note" style="margin:0">${s}</small></div></div></div>`}).join('')}</div>`}
