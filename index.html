@@ -170,7 +170,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .rz .rzs>div{border:1.5px solid #9fe1cb;border-radius:10px;padding:12px;text-align:center;font-size:17px;line-height:1.8;min-height:150px}
 .rz .rzs>div>span{color:#0f6e56;font-weight:700}
 .rz .rzs img{height:62px;width:auto;max-width:240px;display:block;margin:2px auto 0}
-.cwm{position:relative}.cwm:after{content:"مسودة — غير معتمدة";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;font-weight:700;color:rgba(200,40,40,.14);transform:rotate(-22deg);pointer-events:none}
+.cwm{position:relative}.cwm:after{content:"مسودة — غير معتمدة";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--wf,40px);font-weight:700;color:rgba(200,40,40,.16);z-index:2;text-align:center;transform:rotate(-22deg);pointer-events:none}
 .cpv{overflow:hidden;border-radius:8px;background:#e9ece9;padding:8px;margin:8px 0}
 .cpv>div{transform-origin:top right}
 #sgcv{width:100%;height:200px;border:1px dashed var(--bd);border-radius:10px;background:#fff;touch-action:none;display:block}
@@ -868,7 +868,7 @@ function recHTML(p,cfg,o,asig){const a=(o&&o.ach)||[],rows=a.map((t,i)=>`<div cl
 function crtPeople(){if(!S)return[];const C=compute(),seen=new Set(),out=[];C.rows.forEach(x=>{if(!x.e||seen.has(x.n)||!(x.g===0||x.g===1))return;seen.add(x.n);out.push({n:x.n,g:x.g,d:x.e.d||'',s:x.e.s||'',t:x.e.t||'',m:x.e.m||''})});return out}
 const crRow=n=>CRS.rows[n]||{ach:[],ss:'',sn:'',ca:0,ra:0};
 async function crtLoad(){CRS.err='';try{const r=await gs({a:'ad_crt',ak:AK});if(r.ok){CRS.rows=r.rows||{};CRS.open=!!r.open;CRS.asig=r.asig||'';CRS.ld=true}else CRS.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّر التحميل'}catch(e){CRS.err='لا يوجد اتصال'}if(PAGE==='crt')drawCrt()}
-function prev(html,w,h,max=760){const z=Math.min(1,max/w);return`<div class="cpv" style="height:${Math.round(h*z)+16}px"><div style="width:${Math.floor(w*z)}px;height:${Math.round(h*z)}px;margin:0 auto;overflow:hidden"><div style="width:${w}px;transform:scale(${z})">${html}</div></div></div>`}
+function prev(html,w,h,max=760,wm){const z=Math.min(1,max/w);return`<div class="cpv" style="height:${Math.round(h*z)+16}px"><div class="${wm?'cwm':''}" style="width:${Math.floor(w*z)}px;height:${Math.round(h*z)}px;margin:0 auto;overflow:hidden;--wf:${Math.round(w*z/11)}px"><div style="width:${w}px;transform:scale(${z});transform-origin:top right">${html}</div></div></div>`}
 function drawCrt(){const box=$('crtb');if(!box)return;
   if(MODE!=='admin'){box.innerHTML=`<div class="card"><h2>الشهادات وسجل الإنجاز</h2><p class="note">هذا الجهاز غير مرتبط بحسابك. افتح <b>رابط الإدارة</b> مرة واحدة على هذا الجهاز.</p></div>`;return}
   if(!CRS.ld&&!CRS.err){box.innerHTML='<div class="card"><p class="note">جارٍ التحميل…</p></div>';crtLoad();return}
@@ -953,12 +953,12 @@ async function crPrint(list,b){const pages=pagesOf(list);if(!pages.length){toast
     await new Promise(r=>setTimeout(r,600));fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),60000)}catch(e){toast('تعذّرت الطباعة')}finally{if(b)b.disabled=false}}
 /* person dialog */
 let CRP=null;
-function openCr(p){CRP=p;drawCrd();$('crd').classList.add('on')}
+function openCr(p){CRP=p;$('crd').classList.add('on');drawCrd()}
 function drawCrd(){const p=CRP;if(!p)return;const o=crRow(p.n),cfg=crtCfg(),mw=Math.min(760,($('crd').querySelector('.card').clientWidth||400)-40);
   $('crdb').innerHTML=`<h2 id="crdt" style="margin-top:0">${esc(p.n)} <span class="chip c${p.g}">${GR[p.g]}</span></h2>
-  <h3 style="margin:8px 0 0">شهادة الشكر</h3><div class="${o.ca?'':'cwm'}">${prev(certHTML(p,cfg,o.ca?CRS.asig:''),1123,794,mw)}</div>
+  <h3 style="margin:8px 0 0">شهادة الشكر</h3>${prev(certHTML(p,cfg,o.ca?CRS.asig:''),1123,794,mw,!o.ca)}
   <div class="crow">${o.ca?'<span class="chip c0">معتمدة ✓</span><button class="btn gh" data-cd="uc">إلغاء الاعتماد</button>':'<button class="btn" data-cd="oc">✔ اعتماد الشهادة بتوقيعي</button>'}</div>
-  ${p.g===0?`<h3 style="margin:16px 0 0">سجل الإنجاز</h3><div class="${o.ra?'':'cwm'}">${prev(recHTML(p,cfg,o,o.ra?CRS.asig:''),794,1123,Math.min(mw,420))}</div>
+  ${p.g===0?`<h3 style="margin:16px 0 0">سجل الإنجاز</h3>${prev(recHTML(p,cfg,o,o.ra?CRS.asig:''),794,1123,Math.min(mw,420),!o.ra)}
   <p class="note">${o.ss?`وقّعه المشرف${o.sn?' ('+esc(o.sn)+')':''} ✓`:'لم يوقّعه المشرف بعد، ويمكن اعتماده بعد توقيع المشرف.'}</p>
   <div class="crow">${o.ra?'<span class="chip c0">معتمد ✓</span><button class="btn gh" data-cd="ur">إلغاء الاعتماد</button>':`<button class="btn" data-cd="or"${o.ss?'':' disabled'}>✔ اعتماد السجل بتوقيعي</button>`}<button class="btn gh" data-cd="ed">✎ تعديل الإنجازات</button></div>
   <div id="cred" hidden style="margin-top:8px"><textarea class="ach" id="crach" placeholder="كل إنجاز في سطر (حتى 8)">${esc(o.ach.join('\n'))}</textarea><div class="crow" style="margin-top:6px"><button class="btn" data-cd="sv">حفظ الإنجازات</button><span class="note" style="margin:0">تعديلك لا يُلغي التواقيع.</span></div></div>`:''}
@@ -1009,7 +1009,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rs],[data-
   if(b.dataset.rv!=null){recSave(+b.dataset.rv);return}
   if(b.dataset.rs!=null){const i=+b.dataset.rs,e2=SVR.emps[i],t=(SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n')).trim();if(!t){toast('اكتب الإنجازات أولًا');return}sigPad('توقيع المشرف: '+SVS.m,sig=>recSave(i,sig));return}
   if(b.dataset.rp!=null){const e2=SVR.emps[+b.dataset.rp],t=SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n'),o={ach:t.split('\n').map(x=>x.trim()).filter(Boolean),ss:e2.ss};
-    CRP=null;$('crdb').innerHTML=`<h2 style="margin-top:0">معاينة سجل الإنجاز</h2><div class="cwm">${prev(recHTML(Object.assign({m:SVS.m},e2),Object.assign({},CRD,SVR.crt),o,''),794,1123,Math.min(420,($('crd').querySelector('.card').clientWidth||400)-40))}</div><div class="crow"><button class="btn gh" onclick="$('crd').classList.remove('on')">إغلاق</button></div>`;$('crd').classList.add('on')}});
+    CRP=null;$('crd').classList.add('on');$('crdb').innerHTML=`<h2 style="margin-top:0">معاينة سجل الإنجاز</h2>${prev(recHTML(Object.assign({m:SVS.m},e2),Object.assign({},CRD,SVR.crt),o,''),794,1123,Math.min(420,($('crd').querySelector('.card').clientWidth||400)-40),1)}<div class="crow"><button class="btn gh" onclick="$('crd').classList.remove('on')">إغلاق</button></div>`;$('crd').classList.add('on')}});
 
 render();
 </script>
