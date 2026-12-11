@@ -884,15 +884,16 @@ function recHTML(p,cfg,o,sg){sg=sg||{};const a=(o&&o.ach)||[],rows=a.map((t,i)=>
   <div class="rzi"><div><span>الاسم:</span> ${esc(p.n)}</div><div><span>الإدارة:</span> ${esc(p.d||'—')}</div><div><span>القسم:</span> ${esc(p.s&&p.s!==p.d?p.s:'—')}</div><div class="gd">التقدير: ممتاز</div></div>
   <div class="rzk">أبرز الإنجازات</div><div class="rza">${rows}</div>
   <div class="rzs"><div><span>المشرف المباشر</span><br>${esc(p.self?cfg.me:(p.rm||p.m||''))}${o&&o.ss?`<img src="${o.ss}" alt="توقيع المشرف">`:'<br>التوقيع ..............'}</div><div><span>${esc(sg.t||'')} (اعتماد)</span><br>${esc(sg.n||'')}${sg.img?`<img src="${sg.img}" alt="توقيع المعتمد">`:'<br>التوقيع ..............'}</div></div></div></div>`}
-function crtPeople(){if(!S)return[];const C=compute(),seen=new Set(),out=[];C.rows.forEach(x=>{if(!x.e||seen.has(x.n)||!(x.g===0||x.g===1))return;seen.add(x.n);{const by=x.g===0?((S.crtBy||{})[x.n]||((S.crtSelf||{})[x.n]?'__me__':'')):'';out.push({n:x.n,g:x.g,d:x.e.d||'',s:x.e.s||'',t:x.e.t||'',m:x.e.m||'',by,self:by==='__me__',rm:by&&by!=='__me__'?by:(x.e.m||'')})}});return out}
+function crtPeople(){if(!S)return[];const C=compute(),seen=new Set(),out=[];C.rows.forEach(x=>{if(!x.e||seen.has(x.n)||!(x.g===0||x.g===1))return;seen.add(x.n);{const by=x.g===0?((S.crtBy||{})[x.n]||((S.crtSelf||{})[x.n]?'__me__':'')):'';out.push({n:x.n,g:x.g,fx:!!x.final,d:x.e.d||'',s:x.e.s||'',t:x.e.t||'',m:x.e.m||'',by,self:by==='__me__',rm:by&&by!=='__me__'?by:(x.e.m||'')})}});return out}
 let CRF='',CRE=false;const CSEL=new Set();
 const CEXK=()=>'crt-exp-'+crtCfg().yr;
 const cexGet=()=>{try{return new Set(JSON.parse(localStorage.getItem(CEXK())||'[]'))}catch(e){return new Set()}};
 const cexAdd=ns=>{const s=cexGet();ns.forEach(n=>s.add(n));try{localStorage.setItem(CEXK(),JSON.stringify([...s]))}catch(e){}};
 const cexClr=()=>{try{localStorage.removeItem(CEXK())}catch(e){}};
-const okC=o=>!!o.ca&&!!sgFor(o,'c').img,okR=o=>!!o.ra&&!!sgFor(o,'r').img,bad=o=>(!!o.ca&&!okC(o))||(!!o.ra&&!okR(o));
-const crDone=p=>{const o=crRow(p.n);return okC(o)&&(p.g!==0||okR(o))};
-const crWait=p=>{if(crDone(p))return false;const o=crRow(p.n);return !okC(o)||(p.g===0&&!okR(o)&&(!!o.ss||(p.self&&o.ach.length>0)))};
+const gOk=(b,p)=>!b||b.g==null||(p&&b.g===p.g);
+const okC=(o,p)=>!!o.ca&&!!sgFor(o,'c').img&&gOk(o.cby,p),okR=(o,p)=>!!o.ra&&!!sgFor(o,'r').img&&gOk(o.rby,p);
+const crDone=p=>{const o=crRow(p.n);return p.fx&&okC(o,p)&&(p.g!==0||okR(o,p))};
+const crWait=p=>{if(crDone(p)||!p.fx)return false;const o=crRow(p.n);return !okC(o,p)||(p.g===0&&!okR(o,p)&&(!!o.ss||(p.self&&o.ach.length>0)))};
 const crRow=n=>CRS.rows[n]||{ach:[],ss:'',sn:'',ca:0,ra:0};
 async function crtLoad(){CRS.err='';try{const r=await gs({a:'ad_crt',ak:AK});if(r.ok){CRS.rows=r.rows||{};CRS.open=!!r.open;setSigs(r);CRS.ld=true}else CRS.err=r.err==='auth'?'رابط الإدارة غير صحيح':'تعذّر التحميل'}catch(e){CRS.err='لا يوجد اتصال'}if(PAGE==='crt')drawCrt()}
 function prev(html,w,h,max=760,wm){const z=Math.min(1,max/w);return`<div class="cpv" style="height:${Math.round(h*z)+16}px"><div class="${wm?'cwm':''}" style="width:${Math.floor(w*z)}px;height:${Math.round(h*z)}px;margin:0 auto;overflow:hidden;--wf:${Math.round(w*z/11)}px"><div style="width:${w}px;transform:scale(${z});transform-origin:top right">${html}</div></div></div>`}
@@ -900,12 +901,12 @@ function drawCrt(){const box=$('crtb');if(!box)return;
   if(MODE!=='admin'){box.innerHTML=`<div class="card"><h2>الشهادات وسجل الإنجاز</h2><p class="note">هذا الجهاز غير مرتبط بحسابك. افتح <b>رابط الإدارة</b> مرة واحدة على هذا الجهاز.</p></div>`;return}
   if(!CRS.ld&&!CRS.err){box.innerHTML='<div class="card"><p class="note">جارٍ التحميل…</p></div>';crtLoad();return}
   const cfg=crtCfg(),P=crtPeople(),ex=P.filter(p=>p.g===0),vg=P.filter(p=>p.g===1);
-  const cA=P.filter(p=>okC(crRow(p.n))).length,rS=ex.filter(p=>crRow(p.n).ss).length,rA=ex.filter(p=>okR(crRow(p.n))).length,nB=P.filter(p=>bad(crRow(p.n))).length;
-  const st=p=>{const o=crRow(p.n);let h=`<span class="chip ${okC(o)?'okd':o.ca?'bd':'wt'}">الشهادة: ${okC(o)?'معتمدة ✓':o.ca?'⚠ معتمدة بلا توقيع':'بانتظار اعتمادك'}</span>`;
-    if(p.g===0)h+=o.ra&&!okR(o)?' <span class="chip bd">السجل: ⚠ معتمد بلا توقيع</span>':` <span class="chip ${o.ra?'okd':(o.ss||(p.self&&o.ach.length))?'wt':o.ach.length?'c2':'cn'}">السجل: ${o.ra?'معتمد ✓':p.self?(o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيعك`:'تعبّئه أنت'):o.ss?`وقّعه ${esc(o.sn||'المشرف')} — بانتظارك`:o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيع ${esc(p.rm)}`:`فارغ — يعبّئه ${esc(p.rm)}`}</span>`;return h};
+  const cA=P.filter(p=>p.fx&&okC(crRow(p.n),p)).length,rS=ex.filter(p=>crRow(p.n).ss).length,rA=ex.filter(p=>p.fx&&okR(crRow(p.n),p)).length,nF=P.filter(p=>!p.fx).length;
+  const st=p=>{const o=crRow(p.n);if(!p.fx)return'<span class="chip cn">التقدير غير مثبت — لا تُعتمد حتى تُدخل درجته</span>';let h=`<span class="chip ${okC(o,p)?'okd':'wt'}">الشهادة: ${okC(o,p)?'معتمدة ✓':'بانتظار اعتمادك'}</span>`;
+    if(p.g===0)h+=` <span class="chip ${okR(o,p)?'okd':(o.ss||(p.self&&o.ach.length))?'wt':o.ach.length?'c2':'cn'}">السجل: ${okR(o,p)?'معتمد ✓':p.self?(o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيعك`:'تعبّئه أنت'):o.ss?`وقّعه ${esc(o.sn||'المشرف')} — بانتظارك`:o.ach.length?`${o.ach.length} إنجاز — بانتظار توقيع ${esc(p.rm)}`:`فارغ — يعبّئه ${esc(p.rm)}`}</span>`;return h};
   const MGS=[...new Set([...(S.managers||[]),...S.emps.map(e=>e.m)].filter(Boolean))];
   const bySel=(p,i)=>`<select data-cb="${i}" aria-label="من يعبّئ سجل ${esc(p.n)}" style="max-width:190px"><option value=""${!p.by?' selected':''}>يعبّئه: ${esc(p.m||'مشرفه')}</option>${MGS.filter(m=>m!==p.m).map(m=>`<option value="${esc(m)}"${p.by===m?' selected':''}>يعبّئه: ${esc(m)}${m===p.n?' (بنفسه)':''}</option>`).join('')}<option value="__me__"${p.self?' selected':''}>يعبّئه: أنا</option></select>`;
-  box.innerHTML=`${nB?`<div class="card" style="border:2px solid #c0392b;background:#fff4f2"><b class="bad">⚠ ${nB} موظف اعتماده بلا توقيع</b><p class="note" style="margin:6px 0 0">التوقيع اللي اعتُمدت به غير محفوظ الآن (محذوف أو ما انحفظ). هذي ما تنطبع ولا تطلع PDF. الحل: احفظ التوقيع المطلوب من «الإعدادات» ثم اضغط «✔ اعتماد كل الشهادات» لإعادة اعتمادها.</p></div>`:''}${CRS.err?`<div class="card"><p class="note bad">⚠ ${esc(CRS.err)}</p><button class="btn gh" data-cr="reload">إعادة المحاولة</button></div>`:''}
+  box.innerHTML=`${nF?`<div class="card"><p class="note" style="margin:0">ℹ ${nF} موظف تقديره غير مثبت (لم تُدخل درجته) — لا تُعتمد شهادته حتى يُثبت.</p></div>`:''}${CRS.err?`<div class="card"><p class="note bad">⚠ ${esc(CRS.err)}</p><button class="btn gh" data-cr="reload">إعادة المحاولة</button></div>`:''}
   <div class="card"><h2>الشهادات وسجل الإنجاز</h2>
   <p class="note">تُبنى على <b>تقديرك أنت</b> في الترتيب: <b>ممتاز</b> ← شهادة شكر وتقدير وسجل إنجاز يعبّئه المشرف، و<b>جيد جدا</b> ← شهادة شكر. وإذا تغيّر تقدير موظف تتغيّر معه تلقائيًا.</p>
   <div class="sum5" style="grid-template-columns:repeat(4,1fr)"><div class="c0"><b>${ex.length}</b><small>ممتاز</small></div><div class="c1"><b>${vg.length}</b><small>جيد جدا</small></div><div class="c2"><b>${cA} / ${P.length}</b><small>شهادات معتمدة</small></div><div class="c3"><b>${rA} / ${ex.length}</b><small>سجلات معتمدة</small></div></div></div>
@@ -987,7 +988,7 @@ async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){
       c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';
       for(const g of G.values())c.fillText(g.w.join(' '),g.r-B.left,(g.tp+g.bt)/2-B.top)}};
   walk(cl);box.remove();return cv}
-function pagesOf(list){const cfg=crtCfg(),out=[];list.forEach(p=>{const o=crRow(p.n);if(okC(o))out.push(certHTML(p,cfg,sgFor(o,'c',cfg)));if(p.g===0&&okR(o))out.push(recHTML(p,cfg,o,sgFor(o,'r',cfg)))});return out}
+function pagesOf(list){const cfg=crtCfg(),out=[];list.forEach(p=>{const o=crRow(p.n);if(p.fx&&okC(o,p))out.push(certHTML(p,cfg,sgFor(o,'c',cfg)));if(p.fx&&p.g===0&&okR(o,p))out.push(recHTML(p,cfg,o,sgFor(o,'r',cfg)))});return out}
 async function canv(pages,sc){const r=[];for(const h of pages)r.push(await sheetCanvas(sc,h));return r}
 async function dlBlob(blob,name){const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
@@ -1020,15 +1021,16 @@ function openCr(p){CRP=p;$('crd').classList.add('on');drawCrd()}
 function drawCrd(){const p=CRP;if(!p)return;const o=crRow(p.n),cfg=crtCfg(),mw=Math.min(760,($('crd').querySelector('.card').clientWidth||400)-40);
   $('crdb').innerHTML=`<h2 id="crdt" style="margin-top:0">${esc(p.n)} <span class="chip c${p.g}">${GR[p.g]}</span></h2>
   <h3 style="margin:8px 0 0">شهادة الشكر</h3>${prev(certHTML(p,cfg,sgFor(o,'c',cfg)),1123,794,mw,!o.ca)}
-  <div class="crow">${okC(o)?'<span class="chip c0">معتمدة ✓</span><button class="btn gh" data-cd="uc">إلغاء الاعتماد</button>':(o.ca?'<span class="chip bd">⚠ معتمدة بلا توقيع — أعد الاعتماد</span>':'')+'<button class="btn" data-cd="oc">✔ اعتماد الشهادة بتوقيعي</button>'}</div>
+  <div class="crow">${!p.fx?'<span class="chip cn">التقدير غير مثبت — أدخل درجته أولًا</span>':okC(o,p)?'<span class="chip c0">معتمدة ✓</span><button class="btn gh" data-cd="uc">إلغاء الاعتماد</button>':'<button class="btn" data-cd="oc">✔ اعتماد الشهادة بتوقيعي</button>'}</div>
   ${p.g===0?`<h3 style="margin:16px 0 0">سجل الإنجاز</h3>${prev(recHTML(p,cfg,o,sgFor(o,'r',cfg)),794,1123,Math.min(mw,420),!o.ra)}
   ${p.self?`<p class="note">أنت المشرف على هذا الموظف: اكتب إنجازاته ثم «توقيعي كمشرف واعتماد».</p>`:`<p class="note">${o.ss?`وقّعه المشرف${o.sn?' ('+esc(o.sn)+')':''} ✓`:'لم يوقّعه المشرف بعد، ويمكن اعتماده بعد توقيع المشرف.'}</p>`}
-  <div class="crow">${okR(o)?'<span class="chip c0">معتمد ✓</span><button class="btn gh" data-cd="ur">إلغاء الاعتماد</button>':(o.ra?'<span class="chip bd">⚠ معتمد بلا توقيع — أعد الاعتماد</span>':'')+`<button class="btn" data-cd="or"${o.ss?'':' disabled'}>✔ اعتماد السجل بتوقيعي</button>`}<button class="btn gh" data-cd="ed">✎ تعديل الإنجازات</button></div>
+  <div class="crow">${!p.fx?'':okR(o,p)?'<span class="chip c0">معتمد ✓</span><button class="btn gh" data-cd="ur">إلغاء الاعتماد</button>':`<button class="btn" data-cd="or"${o.ss?'':' disabled'}>✔ اعتماد السجل بتوقيعي</button>`}<button class="btn gh" data-cd="ed">✎ تعديل الإنجازات</button></div>
   <div id="cred"${p.self?'':' hidden'} style="margin-top:8px"><textarea class="ach" id="crach" placeholder="كل إنجاز في سطر (حتى 8)">${esc(o.ach.join('\n'))}</textarea><div class="crow" style="margin-top:6px">${p.self?'<button class="btn" data-cd="ss">✍️ توقيعي كمشرف واعتماد</button><button class="btn gh" data-cd="sv">حفظ فقط</button>':'<button class="btn" data-cd="sv">حفظ الإنجازات</button><span class="note" style="margin:0">تعديلك لا يُلغي التواقيع.</span>'}</div></div>`:''}
   <div class="crow" style="margin-top:14px;border-top:1px solid var(--bd);padding-top:12px"><button class="btn gh" data-cd="pdf">📄 PDF</button><button class="btn gh" data-cd="pr">🖨 طباعة</button><button class="btn gh" data-cd="x">إغلاق</button></div>`}
 async function crOk(ns,kind,on,b){const by=curBy();if(on&&!by.n){toast('اختر اسم الموقّع في الإعدادات',5000);return}
   if(on&&!sigOf(by.n)){askSig(by.n,()=>crOk(ns,kind,on,b));return}
-  if(b)b.disabled=true;try{const r=await gs({a:'ad_crt_ok',ak:AK,ns,kind,on,by}).catch(()=>({}));if(!r.ok){toast(r.err==='nosig'?'احفظ توقيعك أولًا':'تعذّر التنفيذ، تأكد من الاتصال');return}
+  const PG={};crtPeople().forEach(p=>PG[p.n]=p);ns=ns.filter(n=>!on||(PG[n]&&PG[n].fx));if(on&&!ns.length){toast('لا يوجد ما يُعتمد — تأكد من تثبيت التقدير');return}
+  if(b)b.disabled=true;try{const r=await gs({a:'ad_crt_ok',ak:AK,ns,kind,on,by,gs:Object.fromEntries(ns.map(n=>[n,PG[n]?PG[n].g:null]))}).catch(()=>({}));if(!r.ok){toast(r.err==='nosig'?'احفظ توقيعك أولًا':'تعذّر التنفيذ، تأكد من الاتصال');return}
     Object.assign(CRS.rows,r.rows||{});const n=Object.keys(r.rows||{}).length;toast(on?`اعتُمد ${n} ✓${r.skip&&r.skip.length?` · ${r.skip.length} لم يوقّعها المشرف بعد`:''}`:'أُلغي الاعتماد')}
   finally{if(b)b.disabled=false;drawCrt();if($('crd').classList.contains('on'))drawCrd()}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],[data-cv],[data-cd],[data-cf]');if(!b||MODE!=='admin')return;
@@ -1041,8 +1043,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],
   if(c==='edn'){CRE=true;drawCrt();return}
   if(c==='nosig'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='حذفه يُسقط توقيعه من كل ما اعتُمد به — اضغط مرة أخرى للتأكيد';return}const r=await gs({a:'ad_crt_sig',ak:AK,sig:'',nm:curBy().n}).catch(()=>({}));if(r.ok){setSigs(r);drawCrt();toast('حُذف التوقيع')}return}
   if(c==='open'){b.disabled=true;const r=await gs({a:'ad_crt_open',ak:AK,on:!CRS.open}).catch(()=>({}));if(r.ok){CRS.open=r.open;if(SY.dirty)await push();toast(r.open?'🔓 فُتح سجل الإنجاز للمشرفين':'🔒 أُقفل سجل الإنجاز')}else toast('تعذّر التنفيذ');drawCrt();return}
-  if(c==='okc'){if(SY.dirty)await push();crOk(P.filter(p=>!okC(crRow(p.n))).map(p=>p.n),'c',true,b);return}
-  if(c==='okr'){crOk(P.filter(p=>p.g===0&&crRow(p.n).ss&&!okR(crRow(p.n))).map(p=>p.n),'r',true,b);return}
+  if(c==='okc'){if(SY.dirty)await push();crOk(P.filter(p=>p.fx&&!okC(crRow(p.n),p)).map(p=>p.n),'c',true,b);return}
+  if(c==='okr'){crOk(P.filter(p=>p.fx&&p.g===0&&crRow(p.n).ss&&!okR(crRow(p.n),p)).map(p=>p.n),'r',true,b);return}
   if(c==='selall'){P.filter(crDone).forEach(p=>CSEL.add(p.n));drawCrt();return}
   if(c==='selnone'){CSEL.clear();drawCrt();return}
   if(c==='selnext'){const X=cexGet();CSEL.clear();P.filter(p=>crDone(p)&&!X.has(p.n)).slice(0,20).forEach(p=>CSEL.add(p.n));drawCrt();toast(`حُدّد ${CSEL.size} — اضغط «PDF لكل موظف»`);return}
@@ -1055,9 +1057,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],
   if(d==='or'||d==='ur'){crOk([p.n],'r',d==='or',b);return}
   if(d==='ed'){$('cred').hidden=!$('cred').hidden;return}
   if(d==='sv'){const ach=$('crach').value.split('\n').map(x=>x.trim()).filter(Boolean);if(ach.length>8){toast('الحد 8 إنجازات');return}b.disabled=true;const r=await gs({a:'ad_crt_set',ak:AK,n:p.n,ach}).catch(()=>({}));b.disabled=false;if(r.ok){CRS.rows[p.n]=r.row;toast('حُفظت الإنجازات ✓');drawCrd();drawCrt()}else toast('تعذّر الحفظ');return}
+  if(d==='ss'&&!p.fx){toast('التقدير غير مثبت — أدخل درجته أولًا');return}
   if(d==='ss'){const ach=$('crach').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ach.length){toast('اكتب الإنجازات أولًا');return}if(ach.length>8){toast('الحد 8 إنجازات');return}
     const by=curBy(),me=crtCfg().me;if(!me){toast('اختر اسمك أولًا (اختر «المكلف» في الإعدادات وحدد اسمك)',6000);return}if(!by.n){toast('اختر اسم الموقّع في الإعدادات');return}
-    const go2=async()=>{b.disabled=true;const r=await gs({a:'ad_crt_ssig',ak:AK,n:p.n,ach,nm:me,ok:1,by}).catch(()=>({}));b.disabled=false;if(r.ok){CRS.rows[p.n]=r.row;toast('وُقّع واعتُمد ✓');drawCrd();drawCrt()}else toast(r.err==='nosig'?'احفظ توقيعك أولًا':'تعذّر التنفيذ')};
+    const go2=async()=>{b.disabled=true;const r=await gs({a:'ad_crt_ssig',ak:AK,n:p.n,ach,nm:me,ok:1,by:Object.assign({g:p.g},by)}).catch(()=>({}));b.disabled=false;if(r.ok){CRS.rows[p.n]=r.row;toast('وُقّع واعتُمد ✓');drawCrd();drawCrt()}else toast(r.err==='nosig'?'احفظ توقيعك أولًا':'تعذّر التنفيذ')};
     if(!sigOf(me)){askSig(me,()=>sigOf(by.n)?go2():askSig(by.n,go2));return}if(!sigOf(by.n)){askSig(by.n,go2);return}go2();return}
   if(d==='pdf'){const o=crRow(p.n);if(!o.ca&&!o.ra){toast('اعتمد الشهادة أولًا');return}crPdf([p],(p.g===0?'شهادة وسجل ':'شهادة ')+p.n,b);return}
   if(d==='pr'){const o=crRow(p.n);if(!o.ca&&!o.ra){toast('اعتمد الشهادة أولًا');return}crPrint([p],b);return}});
