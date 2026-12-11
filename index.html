@@ -890,7 +890,7 @@ const CEXK=()=>'crt-exp-'+crtCfg().yr;
 const cexGet=()=>{try{return new Set(JSON.parse(localStorage.getItem(CEXK())||'[]'))}catch(e){return new Set()}};
 const cexAdd=ns=>{const s=cexGet();ns.forEach(n=>s.add(n));try{localStorage.setItem(CEXK(),JSON.stringify([...s]))}catch(e){}};
 const cexClr=()=>{try{localStorage.removeItem(CEXK())}catch(e){}};
-const gOk=(b,p)=>!b||b.g==null||(p&&b.g===p.g);
+const gOk=()=>true;
 const okC=(o,p)=>!!o.ca&&!!sgFor(o,'c').img&&gOk(o.cby,p),okR=(o,p)=>!!o.ra&&!!sgFor(o,'r').img&&gOk(o.rby,p);
 const crDone=p=>{const o=crRow(p.n);return p.fx&&okC(o,p)&&(p.g!==0||okR(o,p))};
 const crWait=p=>{if(crDone(p)||!p.fx)return false;const o=crRow(p.n);return !okC(o,p)||(p.g===0&&!okR(o,p)&&(!!o.ss||(p.self&&o.ach.length>0)))};
