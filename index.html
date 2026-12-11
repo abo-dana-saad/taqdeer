@@ -875,6 +875,10 @@ function recHTML(p,cfg,o,asig){const a=(o&&o.ach)||[],rows=a.map((t,i)=>`<div cl
   <div class="rzs"><div><span>المشرف المباشر</span><br>${esc(p.self?cfg.amin:(p.rm||p.m||''))}${o&&o.ss?`<img src="${o.ss}" alt="توقيع المشرف">`:'<br>التوقيع ..............'}</div><div><span>${esc(cfg.ttl||CRD.ttl)} (اعتماد)</span><br>${esc(cfg.amin||'')}${asig?`<img src="${asig}" alt="توقيع أمين المحكمة">`:'<br>التوقيع ..............'}</div></div></div></div>`}
 function crtPeople(){if(!S)return[];const C=compute(),seen=new Set(),out=[];C.rows.forEach(x=>{if(!x.e||seen.has(x.n)||!(x.g===0||x.g===1))return;seen.add(x.n);{const by=x.g===0?((S.crtBy||{})[x.n]||((S.crtSelf||{})[x.n]?'__me__':'')):'';out.push({n:x.n,g:x.g,d:x.e.d||'',s:x.e.s||'',t:x.e.t||'',m:x.e.m||'',by,self:by==='__me__',rm:by&&by!=='__me__'?by:(x.e.m||'')})}});return out}
 let CRF='';const CSEL=new Set();
+const CEXK=()=>'crt-exp-'+crtCfg().yr;
+const cexGet=()=>{try{return new Set(JSON.parse(localStorage.getItem(CEXK())||'[]'))}catch(e){return new Set()}};
+const cexAdd=ns=>{const s=cexGet();ns.forEach(n=>s.add(n));try{localStorage.setItem(CEXK(),JSON.stringify([...s]))}catch(e){}};
+const cexClr=()=>{try{localStorage.removeItem(CEXK())}catch(e){}};
 const crDone=p=>{const o=crRow(p.n);return !!o.ca&&(p.g!==0||!!o.ra)};
 const crWait=p=>{if(crDone(p))return false;const o=crRow(p.n);return !o.ca||(p.g===0&&!o.ra&&(!!o.ss||(p.self&&o.ach.length>0)))};
 const crRow=n=>CRS.rows[n]||{ach:[],ss:'',sn:'',ca:0,ra:0};
@@ -908,10 +912,11 @@ function drawCrt(){const box=$('crtb');if(!box)return;
   <div class="card"><div class="crow" style="justify-content:space-between;margin-bottom:8px"><b>الموظفون (${P.length})</b><button class="btn gh" data-cr="reload" style="min-height:36px;padding:4px 12px">↻</button></div>
    <div class="crow" style="margin-bottom:10px"><button class="btn" data-cr="okc">✔ اعتماد كل الشهادات</button><button class="btn gh" data-cr="okr">✔ اعتماد السجلات الموقّعة</button></div>
    <div class="crsel"><b>التصدير:</b> اختر المكتملين ثم «PDF لكل موظف» — ملف مستقل لكل موظف (شهادته ومعها سجله إن كان ممتازًا).
+   ${(()=>{const X=cexGet(),D=P.filter(crDone),left=D.filter(p=>!X.has(p.n)).length;return`<div class="crow" style="margin-top:8px"><button class="btn" data-cr="selnext"${left?'':' disabled'}>☑ تحديد الدفعة التالية (${Math.min(20,left)})</button><span class="note" style="margin:0">صُدّر <b>${D.length-left}</b> من ${D.length} مكتمل — باقي <b>${left}</b></span>${D.length-left?'<button class="btn gh" data-cr="cexclr" style="min-height:34px;padding:4px 10px">تصفير العدّاد</button>':''}</div>`})()}
    <div class="crow" style="margin-top:8px"><button class="btn gh" data-cr="selall">☑ تحديد كل المكتمل (${P.filter(crDone).length})</button><button class="btn gh" data-cr="selnone">إلغاء التحديد</button></div>
    <div class="crow" style="margin-top:8px"><button class="btn" data-cr="pdfsel"${CSEL.size?'':' disabled'}>📄 PDF لكل موظف (${CSEL.size})</button><button class="btn gh" data-cr="prsel"${CSEL.size?'':' disabled'}>🖨 طباعة المحدد (${CSEL.size})</button></div></div>
    <div class="crow" style="margin-bottom:10px">${[['','الكل',P.length],['w','بانتظاري',P.filter(p=>crWait(p)).length],['d','مكتمل',P.filter(p=>crDone(p)).length],['o','عند المشرفين',P.filter(p=>!crDone(p)&&!crWait(p)).length]].map(([k,t,n])=>`<button class="btn ${CRF===k?'':'gh'}" data-cf="${k}" style="min-height:34px;padding:4px 12px">${t} (${n})</button>`).join('')}</div>
-   ${P.map((p,i)=>({p,i})).filter(({p})=>!CRF||(CRF==='w'?crWait(p):CRF==='d'?crDone(p):!crDone(p)&&!crWait(p))).map(({p,i})=>`<div class="it crr ${crDone(p)?'cdone':crWait(p)?'cwait':''}" style="grid-template-columns:1fr auto"><div class="nm"><b>${crDone(p)?`<label class="cck"><input type="checkbox" data-ck="${esc(p.n)}"${CSEL.has(p.n)?' checked':''} aria-label="تحديد ${esc(p.n)} للتصدير"></label><span class="chip okd">✓ مكتمل</span> `:''}${esc(p.n)}</b><small>${esc([dep(p),p.m?'المشرف: '+p.m:''].filter(Boolean).join(' · '))}</small><div style="margin-top:4px">${st(p)}</div></div>
+   ${P.map((p,i)=>({p,i})).filter(({p})=>!CRF||(CRF==='w'?crWait(p):CRF==='d'?crDone(p):!crDone(p)&&!crWait(p))).map(({p,i})=>`<div class="it crr ${crDone(p)?'cdone':crWait(p)?'cwait':''}" style="grid-template-columns:1fr auto"><div class="nm"><b>${crDone(p)?`<label class="cck"><input type="checkbox" data-ck="${esc(p.n)}"${CSEL.has(p.n)?' checked':''} aria-label="تحديد ${esc(p.n)} للتصدير"></label><span class="chip okd">✓ مكتمل</span> ${cexGet().has(p.n)?'<span class="chip cn">📄 صُدّر</span> ':''}`:''}${esc(p.n)}</b><small>${esc([dep(p),p.m?'المشرف: '+p.m:''].filter(Boolean).join(' · '))}</small><div style="margin-top:4px">${st(p)}</div></div>
     <div class="act">${p.g===0?bySel(p,i):''}<span class="chip c${p.g}">${GR[p.g]}</span><button class="btn gh" data-cv="${i}" style="min-height:36px;padding:4px 12px">فتح</button></div></div>`).join('')||'<p class="note">لا يوجد موظفون بتقدير ممتاز أو جيد جدا في الترتيب.</p>'}</div>`;
 }
 document.addEventListener('change',e=>{const n=e.target.dataset.ck;if(n==null||MODE!=='admin')return;if(e.target.checked)CSEL.add(n);else CSEL.delete(n);const y=scrollY;drawCrt();scrollTo(0,y)});
@@ -983,10 +988,10 @@ async function crPdfEach(list,b){list=list.filter(p=>pagesOf([p]).length);if(!li
       const cvs=await canv(pagesOf([p]),1.6),imgs=cvs.map(cv=>{const u=cv.toDataURL('image/jpeg',0.9),bin=atob(u.split(',')[1]),d=new Uint8Array(bin.length);for(let q=0;q<bin.length;q++)d[q]=bin.charCodeAt(q);return{w:cv.width,h:cv.height,data:d}});
       const bl=makePdf2(imgs);out.push({name:`${p.g===0?'شهادة وسجل':'شهادة'} - ${safeN(p.n)}.pdf`,blob:bl})}
     const fs=out.map(o=>new File([o.blob],o.name,{type:'application/pdf'}));
-    if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:'الشهادات'});toast(`تم ✓ ${fs.length} ملف`);return}catch(e){if(e.name==='AbortError'){toast('أُلغي');return}}}
-    if(out.length===1){await dlBlob(out[0].blob,out[0].name);toast('تم ✓');return}
+    if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:'الشهادات'});cexAdd(list.map(p=>p.n));CSEL.clear();drawCrt();toast(`تم ✓ ${fs.length} ملف`);return}catch(e){if(e.name==='AbortError'){toast('أُلغي');return}}}
+    if(out.length===1){await dlBlob(out[0].blob,out[0].name);cexAdd(list.map(p=>p.n));CSEL.clear();drawCrt();toast('تم ✓');return}
     const files=[];for(const o of out)files.push({name:o.name,data:new Uint8Array(await o.blob.arrayBuffer())});
-    await dlBlob(zipBlob(files),`الشهادات ${safeN(crtCfg().yr)} (${out.length} ملف).zip`);toast(`تم ✓ ${out.length} ملف PDF مستقل داخل ملف مضغوط`,5000)}
+    await dlBlob(zipBlob(files),`الشهادات ${safeN(crtCfg().yr)} (${out.length} ملف).zip`);cexAdd(list.map(p=>p.n));CSEL.clear();drawCrt();toast(`تم ✓ ${out.length} ملف PDF مستقل داخل ملف مضغوط`,5000)}
   catch(e){toast('تعذّر إنشاء الملفات')}finally{if(b)b.disabled=false}}
 async function crPrint(list,b){const pages=pagesOf(list);if(!pages.length){toast('لا يوجد شيء معتمد للطباعة');return}if(b)b.disabled=true;toast('جارٍ التجهيز للطباعة…',8000);
   try{const cvs=await canv(pages,1.6),fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.appendChild(fr);
@@ -1021,6 +1026,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],
   if(c==='okr'){crOk(P.filter(p=>p.g===0&&crRow(p.n).ss&&!crRow(p.n).ra).map(p=>p.n),'r',true,b);return}
   if(c==='selall'){P.filter(crDone).forEach(p=>CSEL.add(p.n));drawCrt();return}
   if(c==='selnone'){CSEL.clear();drawCrt();return}
+  if(c==='selnext'){const X=cexGet();CSEL.clear();P.filter(p=>crDone(p)&&!X.has(p.n)).slice(0,20).forEach(p=>CSEL.add(p.n));drawCrt();toast(`حُدّد ${CSEL.size} — اضغط «PDF لكل موظف»`);return}
+  if(c==='cexclr'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}cexClr();drawCrt();toast('صُفّر عدّاد المصدَّر');return}
   if(c==='pdfsel'){crPdfEach(P.filter(p=>CSEL.has(p.n)&&crDone(p)),b);return}
   if(c==='prsel'){crPrint(P.filter(p=>CSEL.has(p.n)&&crDone(p)),b);return}
   const p=CRP;if(!d||!p)return;
