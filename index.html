@@ -901,7 +901,8 @@ function drawCrt(){const box=$('crtb');if(!box)return;
    <label class="note" style="margin:0">اسم المحكمة<input id="cr_court" value="${esc(cfg.court)}" maxlength="80"></label>
    <label class="note" style="margin:0">اسم أمين المحكمة<input id="cr_amin" value="${esc(cfg.amin)}" maxlength="60"></label>
    <label class="note" style="margin:0">السنة<input id="cr_yr" value="${esc(cfg.yr)}" maxlength="10" inputmode="numeric"></label>
-   <label class="note" style="margin:0">المسمى تحت التوقيع<input id="cr_ttl" value="${esc(cfg.ttl)}" maxlength="60" list="cr_ttls"></label><datalist id="cr_ttls"><option value="أمين المحكمة"><option value="المكلف بعمل أمين المحكمة"><option value="عن أمين المحكمة"></datalist></div>
+   ${(()=>{const T=['أمين المحكمة','المكلف بعمل أمين المحكمة','عن أمين المحكمة'],cu=!T.includes(cfg.ttl);return`<label class="note" style="margin:0">المسمى تحت التوقيع<select id="cr_tsel">${T.map(t=>`<option${t===cfg.ttl?' selected':''}>${t}</option>`).join('')}<option value="__o"${cu?' selected':''}>مسمى آخر…</option></select></label>
+   <label class="note" style="margin:0"${cu?'':' hidden'} id="cr_tow">اكتب المسمى<input id="cr_ttl" value="${esc(cu?cfg.ttl:'')}" maxlength="60"></label>`})()}</div>
    <div class="crow" style="margin-top:10px"><b>توقيعك:</b> ${CRS.asig?`<img src="${CRS.asig}" alt="توقيعك" style="height:44px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:2px 8px">`:'<span class="note bad" style="margin:0">لم تحفظ توقيعك بعد</span>'}
    <button class="btn gh" data-cr="sig">✍️ ${CRS.asig?'تغيير التوقيع':'حفظ توقيعي'}</button>${CRS.asig?'<button class="btn gh" data-cr="nosig">حذف التوقيع</button>':''}</div>
    <p class="note">يُحفظ توقيعك في حسابك، ويظهر فقط على ما تعتمده أنت.</p></div>
@@ -925,6 +926,7 @@ document.addEventListener('change',async e=>{const i=e.target.dataset.cb;if(i==n
   S.crtBy=S.crtBy||{};S.crtSelf=S.crtSelf||{};delete S.crtSelf[p.n];if(v)S.crtBy[p.n]=v;else delete S.crtBy[p.n];save();
   if(o.ss){const r=await gs({a:'ad_crt_set',ak:AK,n:p.n,ach:o.ach,clr:1}).catch(()=>({}));if(r.ok)CRS.rows[p.n]=r.row}
   drawCrt();toast(`${p.n}: يعبّئ سجله ${v==='__me__'?'أنت':(v||p.m)}`)});
+document.addEventListener('change',e=>{if(e.target.id!=='cr_tsel'||!S)return;const v=e.target.value;if(v==='__o'){$('cr_tow').hidden=false;$('cr_ttl').focus();return}S.crt=Object.assign(crtCfg(),{ttl:v});save();drawCrt();toast('حُفظ ✓ — '+v)});
 document.addEventListener('change',e=>{const id=e.target.id;if(!S||!['cr_court','cr_amin','cr_yr','cr_ttl'].includes(id))return;S.crt=Object.assign(crtCfg(),{[id.slice(3)]:e.target.value.trim()});save();toast('حُفظ ✓')});
 /* signature pad */
 let SGCB=null;
