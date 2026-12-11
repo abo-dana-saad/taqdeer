@@ -184,6 +184,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .it.crr .act .chip{background:#fff;border:1px solid var(--bd)}
 .crsel{background:var(--zebra,#f3f5f3);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:.92rem}
 .cck{display:inline-flex;align-items:center;margin-inline-end:6px;vertical-align:middle}.cck input{width:22px;height:22px;accent-color:#1b7a4c}
+.need{border:2px solid #c0392b!important;background:#fff4f2}
 </style>
 </head>
 <body>
@@ -907,12 +908,13 @@ function drawCrt(){const box=$('crtb');if(!box)return;
   <div class="sum5" style="grid-template-columns:repeat(4,1fr)"><div class="c0"><b>${ex.length}</b><small>ممتاز</small></div><div class="c1"><b>${vg.length}</b><small>جيد جدا</small></div><div class="c2"><b>${cA} / ${P.length}</b><small>شهادات معتمدة</small></div><div class="c3"><b>${rA} / ${ex.length}</b><small>سجلات معتمدة</small></div></div></div>
   <div class="card"><h2>الإعدادات</h2><div class="flt">
    <label class="note" style="margin:0">اسم المحكمة<input id="cr_court" value="${esc(cfg.court)}" maxlength="80"></label>
-   <label class="note" style="margin:0">اسم أمين المحكمة<input id="cr_aminN" value="${esc(cfg.aminN)}" maxlength="60"></label>
-   <label class="note" style="margin:0">اسمك (للمكلف / عن)<input id="cr_amin" value="${esc(cfg.amin)}" maxlength="60"></label>
+   <label class="note" style="margin:0">اسم أمين المحكمة<input id="cr_aminN" value="${esc(cfg.aminN)}" maxlength="60" list="cr_emps" placeholder="اختر أو اكتب الاسم"${!cfg.aminN&&curBy(cfg).w==='a'?' class="need"':''}></label>
+   <label class="note" style="margin:0">اسمك (للمكلف / عن)<input id="cr_amin" value="${esc(cfg.amin)}" maxlength="60" list="cr_emps" placeholder="اختر أو اكتب اسمك"${!cfg.amin&&curBy(cfg).w==='m'?' class="need"':''}></label>
+   <datalist id="cr_emps">${[...new Set([...(S.managers||[]),...S.emps.map(e=>e.n)].filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
    <label class="note" style="margin:0">السنة<input id="cr_yr" value="${esc(cfg.yr)}" maxlength="10" inputmode="numeric"></label>
    ${(()=>{const T=['أمين المحكمة','المكلف بعمل أمين المحكمة','عن أمين المحكمة'],cu=!T.includes(cfg.ttl);return`<label class="note" style="margin:0">المسمى تحت التوقيع<select id="cr_tsel">${T.map(t=>`<option${t===cfg.ttl?' selected':''}>${t}</option>`).join('')}<option value="__o"${cu?' selected':''}>مسمى آخر…</option></select></label>
    <label class="note" style="margin:0"${cu?'':' hidden'} id="cr_tow">اكتب المسمى<input id="cr_ttl" value="${esc(cu?cfg.ttl:'')}" maxlength="60"></label>`})()}</div>
-   ${(()=>{const c=curBy(cfg),im=v=>`<img src="${v}" alt="" style="height:44px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:2px 8px">`;return`<p class="note" style="margin:10px 0 4px">يعتمد الآن: <b>${esc(c.t)}${c.n?' — '+esc(c.n):''}</b></p>
+   ${(()=>{const c=curBy(cfg),im=v=>`<img src="${v}" alt="" style="height:44px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:2px 8px">`;return`<p class="note" style="margin:10px 0 4px">يعتمد الآن: <b id="cr_now">${esc(c.t)}${c.n?' — '+esc(c.n):''}</b>${c.n?'':` <span class="bad">⚠ اكتب ${c.w==='a'?'اسم أمين المحكمة':'اسمك'} في الخانة المحددة بالأحمر ليظهر في الشهادات والسجلات</span>`}</p>
    <div class="crow" style="margin-top:6px"><b>توقيع ${AMT} (${esc(cfg.aminN||'—')}):</b> ${CRS.asig2?im(CRS.asig2):'<span class="note bad" style="margin:0">لم يُحفظ</span>'}<button class="btn gh" data-cr="sig2">✍️ ${CRS.asig2?'إعادة توقيعه':'يوقّع على هذا الجهاز'}</button>${CRS.asig2?'<button class="btn gh" data-cr="nosig2">حذف</button>':''}</div>
    <div class="crow" style="margin-top:6px"><b>توقيعك:</b> ${CRS.asig?im(CRS.asig):'<span class="note bad" style="margin:0">لم يُحفظ</span>'}<button class="btn gh" data-cr="sig">✍️ ${CRS.asig?'تغيير التوقيع':'حفظ توقيعي'}</button>${CRS.asig?'<button class="btn gh" data-cr="nosig">حذف</button>':''}</div>`})()}
    <p class="note">عند «${AMT}» يُعتمد باسم ${esc(cfg.aminN||'أمين المحكمة')} وبتوقيعه الذي وقّعه بنفسه، وعند غيره باسمك وتوقيعك. وكل شهادة وسجل يحفظ اسم وتوقيع ومسمى من اعتمده وقت الاعتماد، فلا يتغيّر بتغيير المسمى لاحقًا.</p></div>
@@ -936,8 +938,9 @@ document.addEventListener('change',async e=>{const i=e.target.dataset.cb;if(i==n
   S.crtBy=S.crtBy||{};S.crtSelf=S.crtSelf||{};delete S.crtSelf[p.n];if(v)S.crtBy[p.n]=v;else delete S.crtBy[p.n];save();
   if(o.ss){const r=await gs({a:'ad_crt_set',ak:AK,n:p.n,ach:o.ach,clr:1}).catch(()=>({}));if(r.ok)CRS.rows[p.n]=r.row}
   drawCrt();toast(`${p.n}: يعبّئ سجله ${v==='__me__'?'أنت':(v||p.m)}`)});
+let CRT_T=0;document.addEventListener('input',e=>{const id=e.target.id;if(!S||!['cr_amin','cr_aminN','cr_court','cr_yr','cr_ttl'].includes(id))return;S.crt=Object.assign(crtCfg(),{[id.slice(3)]:e.target.value.trim()});clearTimeout(CRT_T);CRT_T=setTimeout(()=>save(),600);e.target.classList.remove('need')});
 document.addEventListener('change',e=>{if(e.target.id!=='cr_tsel'||!S)return;const v=e.target.value;if(v==='__o'){$('cr_tow').hidden=false;$('cr_ttl').focus();return}S.crt=Object.assign(crtCfg(),{ttl:v});save();drawCrt();toast('حُفظ ✓ — '+v)});
-document.addEventListener('change',e=>{const id=e.target.id;if(!S||!['cr_court','cr_amin','cr_aminN','cr_yr','cr_ttl'].includes(id))return;S.crt=Object.assign(crtCfg(),{[id.slice(3)]:e.target.value.trim()});save();toast('حُفظ ✓')});
+document.addEventListener('change',e=>{const id=e.target.id;if(!S||!['cr_court','cr_amin','cr_aminN','cr_yr','cr_ttl'].includes(id))return;S.crt=Object.assign(crtCfg(),{[id.slice(3)]:e.target.value.trim()});save();const c=curBy(),el=$('cr_now');if(el)el.innerHTML=`${esc(c.t)}${c.n?' — '+esc(c.n):''}`;toast('حُفظ ✓')});
 /* signature pad */
 let SGCB=null;
 function sigPad(title,cb,note){SGCB=cb;$('sgt').textContent=title;$('sgn').textContent=note||'وقّع بإصبعك أو بالفأرة داخل المربع.';$('sgd').classList.add('on');const cv=$('sgcv'),r=cv.getBoundingClientRect();cv.width=Math.round(r.width*2);cv.height=Math.round(r.height*2);const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);cv.dataset.ink=''}
