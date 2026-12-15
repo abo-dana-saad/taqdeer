@@ -129,6 +129,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .sum5 div{border-radius:12px;padding:8px 6px;text-align:center}
 .sum5 b{display:block;font-size:1.2rem}.sum5 small{font-size:.72rem;display:block}
 @media(max-width:640px){.sum5{gap:4px}.sum5 div{padding:6px 2px}.sum5 b{font-size:1.05rem}.sum5 small{font-size:.66rem}.hin h1{font-size:1.15rem}.it{grid-template-columns:auto 1fr}.it .act{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}.it .act .gsel{margin-inline-end:auto;order:-1}}
+.pos .gno{display:inline-block;margin-top:3px;min-width:22px;padding:0 6px;border-radius:999px;font-weight:800;font-size:.72rem;line-height:1.5;background:var(--gb,#eef2f3);color:var(--gc,var(--pri))}
 .cz{width:1123px;height:794px;box-sizing:border-box;display:flex;background:#fff;color:#1a1a1a;border:1px solid #cfcfc8;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;line-height:1.6}
 .cz .czb{width:255px;background:#0f6e56;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;flex-shrink:0}
 .cz .czl{width:160px;height:160px;border-radius:80px;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -414,12 +415,12 @@ function drawRank(){
   vis.forEach(x=>{
     if(!filt&&x.g!==lastG){lastG=x.g;const R0=x.g>=0?rngOf(x.g):null;h+=`<div class="band"><span class="chip ${x.g>=0?'c'+x.g:'cx'}">${x.g>=0?GR[x.g]:'خارج الخانات'}</span>${R0?`<small>الدرجة من ${R0.from.toFixed(2)} إلى ${R0.to.toFixed(2)}</small>`:''}</div>`}
     if(x.empty){h+=`<div class="it slot${x.g>=0?' g'+x.g:''}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
-      <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
+      <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small>${x.g>=0?`<small class="gno c${x.g}">${x.pos-(x.g?cum[x.g-1]:0)}</small>`:''}</div>
       <div class="nm"><b class="slotl">خانة شاغرة</b><small>اختر موظفًا لهذه الخانة، أو احذف الخانة ليصعد من تحتها</small></div>
       <div class="act"><button class="btn" data-pick="${x.pos-1}" style="min-height:36px;padding:4px 12px">اختيار موظف</button><button class="ib" data-del="${x.pos-1}" title="حذف الخانة" aria-label="حذف الخانة">✕</button></div></div>`;return}
     const e=x.e,cls=(x.g>=0?'g'+x.g+' ':'')+(x.msg.length?'err':(x.warn.length?'wrn':''))+(svPend(x)?' pend':'');
     h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
-      <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small></div>
+      <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small>${x.g>=0?`<small class="gno c${x.g}">${x.pos-(x.g?cum[x.g-1]:0)}</small>`:''}</div>
       <div class="nm"><div class="nmrow"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button></div><small class="info">${e&&e.t?`<span class="tb" style="--tc:${tColor(e.t)}">${esc(e.t)}</span> `:''}${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}${(()=>{const d=svPend(x);if(!d)return'';return`<span class="msg svp">📝 المشرف قيّمه: <b>${d.sg>=0?GR[d.sg]:'—'}</b> بدرجة <b>${d.v.toFixed(2)}</b><span class="bt"><button class="y" data-sva="${x.pos-1}">انقله</button><button class="k" data-svk="${x.pos-1}">اتركه كما هو</button></span></span>`})()}</div>
       <div class="act"><input class="sc" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
       <select class="gsel ${x.g>=0?'c'+x.g:'cx'}" data-gs="${x.pos-1}" aria-label="تقدير ${esc(x.n)}">${x.g<0?'<option selected>خارج الخانات</option>':''}${GR.map((g,k)=>`<option value="${k}"${k===x.g?' selected':''}${sl.cnt[k]?'':' disabled'}>${g}</option>`).join('')}</select>
