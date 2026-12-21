@@ -869,8 +869,8 @@ const AMT='أمين المحكمة';
 const MKF='المكلف بعمل أمين المحكمة';
 const RAS='رئيس المحكمة';
 const inR=n=>((S&&S.crt&&S.crt.rasL)||[]).includes(n);
-const XSG=n=>{const c=crtCfg();return inR(n)&&c.ras?{t:RAS,n:c.ras}:null};
-const curBy=(cfg=crtCfg(),p)=>(p&&XSG(p.n))||({t:cfg.ttl||AMT,n:(cfg.ttl===AMT?cfg.aminN:cfg.ttl===MKF?cfg.me:cfg.ttl===RAS?cfg.ras:cfg.onb)||''});
+const XSG=(n,c=crtCfg())=>((c.rasL||[]).includes(n)&&c.ras?{t:RAS,n:c.ras}:null);
+const curBy=(cfg=crtCfg(),p)=>(p&&XSG(p.n,cfg))||({t:cfg.ttl||AMT,n:(cfg.ttl===AMT?cfg.aminN:cfg.ttl===MKF?cfg.me:cfg.ttl===RAS?cfg.ras:cfg.onb)||''});
 const sigOf=(n,cfg=crtCfg())=>(n&&CRS.sigs[n])||(n&&n===cfg.me&&CRS.sigs.__m)||(n&&n===cfg.aminN&&CRS.sigs.__a)||'';
 function sgFor(o,k,cfg=crtCfg(),p){const ok=k==='r'?o.ra:o.ca,b=k==='r'?o.rby:o.cby,c=curBy(cfg,p);if(!ok)return{t:c.t,n:c.n,img:''};
   const bb=!b?{t:MKF,n:cfg.me}:b.n?b:{t:b.t,n:b.w==='a'?cfg.aminN:cfg.me};return{t:bb.t,n:bb.n,img:sigOf(bb.n,cfg)}}
@@ -1129,8 +1129,8 @@ function rerenderSv(){const y=scrollY;renderSv();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rs],[data-rv],[data-rp]');if(!b||MODE!=='sv')return;
   if(b.dataset.rv!=null){recSave(+b.dataset.rv);return}
   if(b.dataset.rs!=null){const i=+b.dataset.rs,e2=SVR.emps[i],t=(SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n')).trim();if(!t){toast('اكتب الإنجازات أولًا');return}sigPad('توقيع المشرف: '+SVS.m,sig=>recSave(i,sig));return}
-  if(b.dataset.rp!=null){const e2=SVR.emps[+b.dataset.rp],t=SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n'),o={ach:t.split('\n').map(x=>x.trim()).filter(Boolean),ss:e2.ss};
-    CRP=null;$('crd').classList.add('on');$('crdb').innerHTML=`<h2 style="margin-top:0">معاينة سجل الإنجاز</h2>${prev(recHTML(Object.assign({m:SVS.m},e2),Object.assign({},CRD,SVR.crt),o,(c=>({t:c.t,n:c.n,img:''}))(curBy(Object.assign({},CRD,SVR.crt)))),794,1123,Math.min(420,($('crd').querySelector('.card').clientWidth||400)-40),1)}<div class="crow"><button class="btn gh" onclick="$('crd').classList.remove('on')">إغلاق</button></div>`;$('crd').classList.add('on')}});
+  if(b.dataset.rp!=null){const e2=SVR.emps[+b.dataset.rp],t=SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n'),o={ach:t.split('\n').map(x=>x.trim()).filter(Boolean),ss:e2.ss,nsv:!!(SVR.crt.nsv||{})[e2.n]};
+    CRP=null;$('crd').classList.add('on');$('crdb').innerHTML=`<h2 style="margin-top:0">معاينة سجل الإنجاز</h2>${prev(recHTML(Object.assign({m:SVS.m},e2),Object.assign({},CRD,SVR.crt),o,(c=>({t:c.t,n:c.n,img:''}))(curBy(Object.assign({},CRD,SVR.crt),e2))),794,1123,Math.min(420,($('crd').querySelector('.card').clientWidth||400)-40),1)}<div class="crow"><button class="btn gh" onclick="$('crd').classList.remove('on')">إغلاق</button></div>`;$('crd').classList.add('on')}});
 
 render();
 </script>
