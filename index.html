@@ -872,8 +872,7 @@ const inR=n=>((S&&S.crt&&S.crt.rasL)||[]).includes(n);
 const XSG=(n,c=crtCfg())=>((c.rasL||[]).includes(n)&&c.ras?{t:RAS,n:c.ras}:null);
 const curBy=(cfg=crtCfg(),p)=>(p&&XSG(p.n,cfg))||({t:cfg.ttl||AMT,n:(cfg.ttl===AMT?cfg.aminN:cfg.ttl===MKF?cfg.me:cfg.ttl===RAS?cfg.ras:cfg.onb)||''});
 const sigOf=(n,cfg=crtCfg())=>(n&&CRS.sigs[n])||(n&&n===cfg.me&&CRS.sigs.__m)||(n&&n===cfg.aminN&&CRS.sigs.__a)||'';
-function sgFor(o,k,cfg=crtCfg(),p){const ok=k==='r'?o.ra:o.ca,b=k==='r'?o.rby:o.cby,c=curBy(cfg,p);if(!ok)return{t:c.t,n:c.n,img:''};
-  const bb=!b?{t:MKF,n:cfg.me}:b.n?b:{t:b.t,n:b.w==='a'?cfg.aminN:cfg.me};return{t:bb.t,n:bb.n,img:sigOf(bb.n,cfg)}}
+function sgFor(o,k,cfg=crtCfg(),p){const ok=k==='r'?o.ra:o.ca,c=curBy(cfg,p);return{t:c.t,n:c.n,img:ok?sigOf(c.n,cfg):''}}
 function setSigs(r){if(r.sigs)CRS.sigs=r.sigs;if('sl' in r)CRS.sl=r.sl}
 function askSig(nm,cb){const cfg=crtCfg();if(!nm){toast('اختر الاسم أولًا');return}sigPad(`توقيع: ${nm}`,async sig=>{const r=await gs({a:'ad_crt_sig',ak:AK,sig,nm}).catch(()=>({}));if(r.ok){setSigs(r);toast('حُفظ التوقيع ✓');cb&&cb()}else toast('تعذّر حفظ التوقيع')},
   nm===cfg.me?'وقّع بإصبعك أو بالفأرة داخل المربع.':`يوقّع ${nm} بنفسه هنا. بتوقيعه يوافق على وضع توقيعه على شهادات وسجلات ${cfg.yr} التي تُعتمد باسمه.`)}
@@ -897,7 +896,7 @@ const cexGet=()=>{try{return new Set(JSON.parse(localStorage.getItem(CEXK())||'[
 const cexAdd=ns=>{const s=cexGet();ns.forEach(n=>s.add(n));try{localStorage.setItem(CEXK(),JSON.stringify([...s]))}catch(e){}};
 const cexClr=()=>{try{localStorage.removeItem(CEXK())}catch(e){}};
 const gOk=()=>true;
-const okC=(o,p)=>!!o.ca&&!!sgFor(o,'c').img&&gOk(o.cby,p),okR=(o,p)=>!!o.ra&&!!sgFor(o,'r').img&&gOk(o.rby,p);
+const okC=(o,p)=>!!o.ca&&!!sgFor(o,'c',crtCfg(),p).img&&gOk(o.cby,p),okR=(o,p)=>!!o.ra&&!!sgFor(o,'r',crtCfg(),p).img&&gOk(o.rby,p);
 const crDone=p=>{const o=crRow(p.n);return p.fx&&okC(o,p)&&(p.g!==0||okR(o,p))};
 const crWait=p=>{if(crDone(p)||!p.fx)return false;const o=crRow(p.n);return !okC(o,p)||(p.g===0&&!okR(o,p)&&(!!o.ss||((p.self||nsvOf(p,o))&&o.ach.length>0)))};
 const crRow=n=>CRS.rows[n]||{ach:[],ss:'',sn:'',ca:0,ra:0};
@@ -926,7 +925,7 @@ function drawCrt(){const box=$('crtb');if(!box)return;
      const k=cfg.ttl===AMT?['cr_aminN',cfg.aminN,'اسم أمين المحكمة']:cfg.ttl===RAS?['cr_ras',cfg.ras,'اسم رئيس المحكمة']:cfg.ttl===MKF?['cr_me',cfg.me,'اختر اسمك من القائمة (مرة واحدة)']:['cr_onb',cfg.onb,'اختر اسم الموقّع'];
      const fixed=cfg.ttl===AMT||cfg.ttl===MKF||cfg.ttl===RAS;return`<div class="crow" style="margin-top:10px"><b>الاسم:</b> ${fixed&&k[1]&&!ed?`<b id="cr_now">${esc(k[1])}</b><button class="btn gh" data-cr="edn" style="min-height:32px;padding:2px 10px">✎ تغيير</button>`:fld(k[0],k[1],k[2])}</div>`})()}
    ${(()=>{const c=curBy(cfg),sg=sigOf(c.n,cfg),im=v=>`<img src="${v}" alt="" style="height:44px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:2px 8px">`;return c.n?`<div class="crow" style="margin-top:8px"><b>توقيع ${esc(c.n)}:</b> ${sg?im(sg):'<span class="note bad" style="margin:0">لم يُحفظ</span>'}<button class="btn gh" data-cr="sig">✍️ ${sg?'إعادة التوقيع':(c.n===cfg.me?'حفظ توقيعي':'يوقّع على هذا الجهاز')}</button>${sg?'<button class="btn gh" data-cr="nosig">حذف</button>':''}${c.n!==cfg.me?`<button class="btn gh" data-cr="sl">🔗 رابط توقيع يرسله لـ${esc(c.n.split(' ')[0])}</button>`:''}</div>${CRS.sl&&CRS.sl.nm===c.n?`<div class="crow" style="margin-top:6px"><input id="crsl" readonly value="${esc(slUrl(CRS.sl.k))}" style="flex:1;min-width:200px;direction:ltr"><button class="btn" data-cr="slc">📋 نسخ</button>${navigator.share?'<button class="btn gh" data-cr="sls">مشاركة</button>':''}<button class="btn gh" data-cr="slo">إيقاف الرابط</button></div><p class="note" style="margin:4px 0 0">يفتحه ${esc(c.n)} من جواله ويوقّع بنفسه مرة وحدة، وينقفل الرابط بعد التوقيع.</p>`:''}`:''})()}
-   <p class="note">«${AMT}» ← ${esc(cfg.aminN||'اسم الأمين')} · «${MKF}» ← ${esc(cfg.me||'اسمك')} · «عن أمين المحكمة» ← تختار الاسم. لكل شخص توقيعه الذي وقّعه بنفسه، وكل شهادة وسجل يحفظ اسم وتوقيع ومسمى من اعتمده وقت الاعتماد.</p></div>
+   <p class="note">«${AMT}» ← ${esc(cfg.aminN||'اسم الأمين')} · «${MKF}» ← ${esc(cfg.me||'اسمك')} · «عن أمين المحكمة» ← تختار الاسم. لكل شخص توقيعه الذي وقّعه بنفسه، والشهادات والسجلات المعتمدة تطلع دائمًا باسم وتوقيع ومسمى الموقّع الحالي؛ فإذا غيّرته تتغيّر معه كلها (ما عدا من حدّدت له رئيس المحكمة).</p></div>
   <div class="card"><h2>سجل الإنجاز عند المشرفين</h2>
    <p class="note"><b>«يعبّئه»</b> بجانب كل ممتاز: تختار من يكتب سجل إنجازه ويوقّعه — مشرفه في التقييم (الافتراضي)، أو مشرف آخر، أو الموظف نفسه إن كان مشرفًا له رابط، أو <b>أنا</b>. ولا يغيّر هذا المقيّم ولا الحصص ولا القفل في التقييم.</p>
    <p class="note">عند الفتح، يظهر لكل مشرف في <b>رابطه نفسه</b> (من صفحة «المشرفون») قسم «سجل الإنجاز» لموظفيه الحاصلين على ممتاز فقط؛ يكتب إنجازاتهم ويوقّع. وإذا عدّل بعد اعتمادك يُلغى اعتمادك تلقائيًا.</p>
@@ -1007,7 +1006,7 @@ async function sheetCanvas(SC=2.5,html){try{await document.fonts.ready}catch(e){
       c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;c.fillStyle=cs.color;c.direction='rtl';c.textAlign='right';c.textBaseline='middle';
       for(const g of G.values())c.fillText(g.w.join(' '),g.r-B.left,(g.tp+g.bt)/2-B.top)}};
   walk(cl);box.remove();return cv}
-function pagesOf(list){const cfg=crtCfg(),out=[];list.forEach(p=>{const o=crRow(p.n);if(p.fx&&okC(o,p))out.push(certHTML(p,cfg,sgFor(o,'c',cfg)));if(p.fx&&p.g===0&&okR(o,p))out.push(recHTML(p,cfg,Object.assign({},o,{nsv:!!(o.rby&&o.rby.nsv)}),sgFor(o,'r',cfg)))});return out}
+function pagesOf(list){const cfg=crtCfg(),out=[];list.forEach(p=>{const o=crRow(p.n);if(p.fx&&okC(o,p))out.push(certHTML(p,cfg,sgFor(o,'c',cfg,p)));if(p.fx&&p.g===0&&okR(o,p))out.push(recHTML(p,cfg,Object.assign({},o,{nsv:!!(o.rby&&o.rby.nsv)}),sgFor(o,'r',cfg,p)))});return out}
 async function canv(pages,sc){const r=[];for(const h of pages)r.push(await sheetCanvas(sc,h));return r}
 async function dlBlob(blob,name){const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
@@ -1070,9 +1069,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-xs]'
   if(k==='sig'){askSig(x.n,drawCrt);return}
   if(k==='sl'){const r=await gs({a:'ad_crt_sl',ak:AK,nm:x.n,t:x.t}).catch(()=>({}));if(r.ok){setSigs(r);drawCrt();toast('جاهز — انسخ الرابط وأرسله')}else toast('تعذّر');return}});
 document.addEventListener('change',async e=>{if(e.target.id!=='crras'||!CRP||!S)return;const p=CRP,v=e.target.checked,o=crRow(p.n);
-  if((o.ca||o.ra)&&!confirm(`${p.n} معتمد سابقًا باسم ${(o.cby||o.rby||{}).n||'الموقّع'}. التغيير يلغي الاعتماد لتعيد اعتماده. متابعة؟`)){e.target.checked=!v;return}
   const c=crtCfg(),L=(c.rasL||[]).filter(x=>x!==p.n);if(v)L.push(p.n);S.crt=Object.assign(c,{rasL:L});save();clearTimeout(SY.t);await push();
-  if(o.ca)await crOk1([p.n],'c',false,null,curBy());if(o.ra)await crOk1([p.n],'r',false,null,curBy());drawCrd();drawCrt();toast(v?'✓ يعتمده رئيس المحكمة':'رجع للموقّع الأساسي')});
+  drawCrd();drawCrt();toast(v?'✓ يعتمده رئيس المحكمة':'رجع للموقّع الأساسي')});
 document.addEventListener('change',e=>{if(e.target.id!=='cr_ras'||!S)return;S.crt=Object.assign(crtCfg(),{ras:e.target.value.replace(/\s+/g,' ').trim()});save();drawCrd();drawCrt();toast('حُفظ ✓')});
 document.addEventListener('change',async e=>{if(e.target.id!=='crnsv'||!CRP)return;const v=e.target.checked,c=crtCfg(),nv=Object.assign({},c.nsv||{});nv[CRP.n]=v;delete CNS[CRP.n];S.crt=Object.assign(c,{nsv:nv});save();drawCrd();drawCrt();clearTimeout(SY.t);await push();toast(v?'✓ بدون توقيع المشرف — يكتب الإنجازات من رابطه بدون توقيع':'يوقّعه المشرف من رابطه')});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],[data-cv],[data-cd],[data-cf]');if(!b||MODE!=='admin')return;
