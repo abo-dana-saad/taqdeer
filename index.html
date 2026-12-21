@@ -1038,7 +1038,7 @@ async function crPrint(list,b){const pages=pagesOf(list);if(!pages.length){toast
     await new Promise(r=>setTimeout(r,600));fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),60000)}catch(e){toast('تعذّرت الطباعة')}finally{if(b)b.disabled=false}}
 /* person dialog */
 let CRP=null;const CNS={};
-const nsvOf=(p,o)=>!p.self&&p.g===0&&(o.ra?!!(o.rby&&o.rby.nsv):(CNS[p.n]!=null?CNS[p.n]:!o.ss&&!!curBy(crtCfg(),p).n&&curBy(crtCfg(),p).n===(p.rm||p.m)));
+const nsvOf=(p,o)=>!p.self&&p.g===0&&(o.ra?!!(o.rby&&o.rby.nsv):(CNS[p.n]!=null?CNS[p.n]:((crtCfg().nsv||{})[p.n]!=null)?!!crtCfg().nsv[p.n]:!o.ss&&!!curBy(crtCfg(),p).n&&curBy(crtCfg(),p).n===(p.rm||p.m)));
 function openCr(p){CRP=p;$('crd').classList.add('on');drawCrd()}
 function drawCrd(){const p=CRP;if(!p)return;const o=crRow(p.n),cfg=crtCfg(),mw=Math.min(760,($('crd').querySelector('.card').clientWidth||400)-40);
   $('crdb').innerHTML=`<h2 id="crdt" style="margin-top:0">${esc(p.n)} <span class="chip c${p.g}">${GR[p.g]}</span></h2>
@@ -1067,7 +1067,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-xs]'
   if(k==='del'){const o=crRow(n);if((o.ca||o.ra)&&!confirm(`${n} معتمد باسم ${x.n}. الحذف يلغي هذا الاعتماد ويرجع للموقّع الأساسي. متابعة؟`))return;delete S.crtSg[n];save();if(SY.dirty)await push();await unOk(n);drawCrt();toast('حُذف المعتمد الخاص');return}
   if(k==='sig'){askSig(x.n,drawCrt);return}
   if(k==='sl'){const r=await gs({a:'ad_crt_sl',ak:AK,nm:x.n,t:x.t}).catch(()=>({}));if(r.ok){setSigs(r);drawCrt();toast('جاهز — انسخ الرابط وأرسله')}else toast('تعذّر');return}});
-document.addEventListener('change',e=>{if(e.target.id!=='crnsv'||!CRP)return;CNS[CRP.n]=e.target.checked;drawCrd()});
+document.addEventListener('change',async e=>{if(e.target.id!=='crnsv'||!CRP)return;const v=e.target.checked,c=crtCfg(),nv=Object.assign({},c.nsv||{});nv[CRP.n]=v;delete CNS[CRP.n];S.crt=Object.assign(c,{nsv:nv});save();drawCrd();drawCrt();clearTimeout(SY.t);await push();toast(v?'✓ بدون توقيع المشرف — ما يظهر في رابط مشرفه':'يوقّعه المشرف من رابطه')});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],[data-cv],[data-cd],[data-cf]');if(!b||MODE!=='admin')return;
 
   if(b.dataset.cv!=null){openCr(crtPeople()[+b.dataset.cv]);return}
@@ -1104,7 +1104,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cr],
   if(d==='pr'){const o=crRow(p.n);if(!o.ca&&!o.ra){toast('اعتمد الشهادة أولًا');return}crPrint([p],b);return}});
 /* supervisor: achievement records */
 const SVR={open:false,emps:[],crt:{},dr:{},st:{}};
-async function loadRec(){try{const r=await gs({a:'sv_rec',k:SK});if(r.ok){SVR.open=!!r.open;SVR.emps=r.emps||[];SVR.crt=r.crt||{}}}catch(e){}}
+async function loadRec(){try{const r=await gs({a:'sv_rec',k:SK});if(r.ok){SVR.open=!!r.open;SVR.crt=r.crt||{};const nv=SVR.crt.nsv||{};SVR.emps=(r.emps||[]).filter(e=>!nv[e.n])}}catch(e){}}
 function recCard(){if(!SVR.open||!SVR.emps.length)return'';
   return`<div class="card" id="svrec"><h2>سجل الإنجاز</h2><p class="note">لموظفيك الحاصلين على تقدير <b>ممتاز</b>. اكتب أبرز إنجازات كل موظف (كل إنجاز في سطر، حتى 8)، ثم اضغط «حفظ وتوقيع». وأي تعديل بعد التوقيع يُلغي توقيعك واعتماد أمين المحكمة، فتوقّع من جديد.</p>
   ${SVR.emps.map((e,i)=>{const t=SVR.dr[e.n]!=null?SVR.dr[e.n]:e.ach.join('\n'),ch=t.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')!==e.ach.join('\n'),s=SVR.st[e.n]||'';
