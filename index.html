@@ -888,7 +888,7 @@ function recHTML(p,cfg,o,sg){sg=sg||{};const a=(o&&o.ach)||[],rows=a.map((t,i)=>
   <div class="rzb"><div class="rzt">سجل الإنجاز ${esc(cfg.yr)}</div>
   <div class="rzi"><div><span>الاسم:</span> ${esc(p.n)}</div><div><span>الإدارة:</span> ${esc(p.d||'—')}</div><div><span>القسم:</span> ${esc(p.s&&p.s!==p.d?p.s:'—')}</div><div class="gd">التقدير: ممتاز</div></div>
   <div class="rzk">أبرز الإنجازات</div><div class="rza">${rows}</div>
-  <div class="rzs"${o&&o.nsv?' style="grid-template-columns:1fr;max-width:52%;margin:0 auto"':''}>${o&&o.nsv?'':`<div><span>المشرف المباشر</span><br>${esc(p.self?cfg.me:(p.rm||p.m||''))}${o&&o.ss?`<img src="${o.ss}" alt="توقيع المشرف">`:'<br>التوقيع ..............'}</div>`}<div><span>${esc(sg.t||'')}</span><br>${esc(sg.n||'')}${sg.img?`<img src="${sg.img}" alt="توقيع المعتمد">`:'<br>التوقيع ..............'}</div></div></div></div>`}
+  <div class="rzs"${o&&o.nsv?' style="grid-template-columns:1fr;max-width:52%;margin:0 auto"':''}>${o&&o.nsv?'':`<div><span>المشرف المباشر</span><br>${esc(p.self?cfg.me:(p.rm||p.m||''))}${o&&o.ss?`<img src="${o.ss}" alt="توقيع المشرف">`:'<br>التوقيع ..............'}</div>`}<div><span>${esc(sg.t||'')}</span><br>${esc(sg.n||'')}${sg.img?`<img src="${sg.img}" alt="توقيع المعتمد">`:sg.ok?'<br><b style="color:#0f6b4f">✓ معتمد</b>':'<br>التوقيع ..............'}</div></div></div></div>`}
 function crtPeople(){if(!S)return[];const C=compute(),seen=new Set(),out=[];C.rows.forEach(x=>{if(!x.e||seen.has(x.n)||!(x.g===0||x.g===1))return;seen.add(x.n);{const by=x.g===0?((S.crtBy||{})[x.n]||((S.crtSelf||{})[x.n]?'__me__':'')):'';out.push({n:x.n,g:x.g,fx:!!x.final,d:x.e.d||'',s:x.e.s||'',t:x.e.t||'',m:x.e.m||'',by,self:by==='__me__',rm:by&&by!=='__me__'?by:(x.e.m||'')})}});return out}
 let CRF='',CRE=false;const CSEL=new Set();
 const CEXK=()=>'crt-exp-'+crtCfg().yr;
@@ -1116,7 +1116,7 @@ function recCard(){if(!SVR.open||!SVR.emps.length)return'';
   return`<div class="card" id="svrec"><h2>سجل الإنجاز</h2><p class="note">لموظفيك الحاصلين على تقدير <b>ممتاز</b>. اكتب أبرز إنجازات كل موظف (كل إنجاز في سطر، حتى 8)، ثم اضغط «حفظ وتوقيع». وأي تعديل بعد التوقيع يُلغي توقيعك واعتماد أمين المحكمة، فتوقّع من جديد.</p>
   ${SVR.emps.map((e,i)=>{const t=SVR.dr[e.n]!=null?SVR.dr[e.n]:e.ach.join('\n'),ch=t.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')!==e.ach.join('\n'),s=SVR.st[e.n]||'';
     return`<div class="it g0" style="grid-template-columns:1fr;margin-bottom:10px"><div class="nm"><b>${esc(e.n)}${e.n===SVS.m?' <span class="chip c1">سجلك</span>':''}</b><small>${esc(dep(e))}</small>
-    <div style="margin:4px 0">${e.ss&&!ch?'<span class="chip c0">موقّع ✓</span>':'<span class="chip cn">غير موقّع</span>'} ${e.ra&&!ch?'<span class="chip c0">معتمد من أمين المحكمة ✓</span>':''}${ch?' <span class="chip c2">تعديلات لم تُحفظ</span>':''}</div>
+    <div style="margin:4px 0">${e.ss&&!ch?'<span class="chip c0">موقّع ✓</span>':'<span class="chip cn">غير موقّع</span>'} ${e.ra&&!ch?'<span class="chip c0">معتمد ✓</span>':''}${ch?' <span class="chip c2">تعديلات لم تُحفظ</span>':''}</div>
     <textarea class="ach" data-ra="${i}" placeholder="مثال: إنجاز ... معاملة خلال الربع الأول">${esc(t)}</textarea>
     <div class="crow" style="margin-top:6px">${(SVR.crt.nsv||{})[e.n]?`<button class="btn" data-rv="${i}">💾 حفظ الإنجازات</button><span class="note" style="margin:0">لا يحتاج توقيعك — يعتمده المعتمد مباشرة.</span>`:`<button class="btn" data-rs="${i}">✍️ حفظ وتوقيع</button><button class="btn gh" data-rv="${i}">حفظ دون توقيع</button>`}<button class="btn gh" data-rp="${i}">معاينة</button><small class="note" style="margin:0">${s}</small></div></div></div>`}).join('')}</div>`}
 document.addEventListener('input',e=>{const i=e.target.dataset.ra;if(i==null||MODE!=='sv')return;SVR.dr[SVR.emps[+i].n]=e.target.value});
@@ -1131,8 +1131,8 @@ function rerenderSv(){const y=scrollY;renderSv();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rs],[data-rv],[data-rp]');if(!b||MODE!=='sv')return;
   if(b.dataset.rv!=null){recSave(+b.dataset.rv);return}
   if(b.dataset.rs!=null){const i=+b.dataset.rs,e2=SVR.emps[i],t=(SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n')).trim();if(!t){toast('اكتب الإنجازات أولًا');return}sigPad('توقيع المشرف: '+SVS.m,sig=>recSave(i,sig));return}
-  if(b.dataset.rp!=null){const e2=SVR.emps[+b.dataset.rp],t=SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n'),o={ach:t.split('\n').map(x=>x.trim()).filter(Boolean),ss:e2.ss,nsv:!!(SVR.crt.nsv||{})[e2.n]};
-    CRP=null;$('crd').classList.add('on');$('crdb').innerHTML=`<h2 style="margin-top:0">معاينة سجل الإنجاز</h2>${prev(recHTML(Object.assign({m:SVS.m},e2),Object.assign({},CRD,SVR.crt),o,(c=>({t:c.t,n:c.n,img:''}))(curBy(Object.assign({},CRD,SVR.crt),e2))),794,1123,Math.min(420,($('crd').querySelector('.card').clientWidth||400)-40),1)}<div class="crow"><button class="btn gh" onclick="$('crd').classList.remove('on')">إغلاق</button></div>`;$('crd').classList.add('on')}});
+  if(b.dataset.rp!=null){const e2=SVR.emps[+b.dataset.rp],t=SVR.dr[e2.n]!=null?SVR.dr[e2.n]:e2.ach.join('\n'),o={ach:t.split('\n').map(x=>x.trim()).filter(Boolean),ss:e2.ss,nsv:!!(SVR.crt.nsv||{})[e2.n]},okd=!!e2.ra&&o.ach.join('\n')===e2.ach.join('\n');
+    CRP=null;$('crd').classList.add('on');$('crdb').innerHTML=`<h2 style="margin-top:0">معاينة سجل الإنجاز</h2>${prev(recHTML(Object.assign({m:SVS.m},e2),Object.assign({},CRD,SVR.crt),o,(c=>({t:c.t,n:c.n,img:'',ok:okd}))(curBy(Object.assign({},CRD,SVR.crt),e2))),794,1123,Math.min(420,($('crd').querySelector('.card').clientWidth||400)-40),!okd)}<div class="crow"><button class="btn gh" onclick="$('crd').classList.remove('on')">إغلاق</button></div>`;$('crd').classList.add('on')}});
 
 render();
 </script>
