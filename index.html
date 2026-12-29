@@ -866,7 +866,7 @@ function renderSv0(){$('nodata').hidden=true;$('tabs').style.display='none';$('s
 }
 document.addEventListener('change',async e=>{const i=e.target.dataset.sv;if(i==null||MODE!=='sv')return;const emp=SVS.emps[+i],raw=e.target.value.trim();
   let v='';if(raw!==''){v=r2(toNum(raw));if(!(v>=0&&v<=SVS.ranges.max)){toast(`الدرجة من 0 إلى ${SVS.ranges.max}`);e.target.value=emp.sc??'';return}}
-  const prev=emp.sc;if(false){const ng=gOfScore(v);if(ng>=0&&ng<3&&ng!==gOfScore(prev)){const cap=alCap()[ng],u=SVS.emps.filter(x=>x!==emp&&!x.out&&gOfScore(x.sc)===ng).length;if(u>=cap){e.target.value=prev??'';toast(`لا يمكن: اكتملت حصة «${GR[ng]}» (${cap}) وفق النسب العامة — خفّض موظفًا آخر أولًا`,6000);return}}}
+  const prev=emp.sc;if(SVS.al&&!alNoQ()){const ng=gOfScore(v);if(ng>=0&&ng<3&&ng!==gOfScore(prev)){const cap=alCap()[ng],u=SVS.emps.filter(x=>x!==emp&&!x.out&&gOfScore(x.sc)===ng).length;if(u>=cap){e.target.value=prev??'';toast(`لا يمكن: اكتملت حصة «${GR[ng]}» (${cap}) وفق النسب العامة — خفّض موظفًا آخر أولًا`,6000);return}}}
   emp.sc=v;SVS.st[emp.n]='s';const y=scrollY;renderSv();scrollTo(0,y);
   try{const r=await gs({a:'sv_set',k:SK,n:emp.n,sc:v});SVS.st[emp.n]=r.ok?'ok':'x';if(r.q)SVS.q=r.q;
     if(r.err==='out'){emp.sc=prev;SVS.st[emp.n]='';toast('هذا الموظف خارج التقييم')}else if(r.err==='quota'){emp.sc=prev;SVS.st[emp.n]='';toast(`لا يمكن: اكتملت حصة «${GR[r.g]}» في ${r.d} (${r.cap})، وفق خطة الإدارة`,6000)}else if(r.err==='locked'){toast('التقييم مقفل من الإدارة',4000);loadSv();return}else if(!r.ok)toast(r.err==='auth'?'الرابط غير صالح':'لم تُحفظ الدرجة')}catch(x){SVS.st[emp.n]='x';toast('لا يوجد اتصال — لم تُحفظ الدرجة')}
