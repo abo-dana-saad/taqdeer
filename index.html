@@ -187,6 +187,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .cck{display:inline-flex;align-items:center;margin-inline-end:6px;vertical-align:middle}.cck input{width:22px;height:22px;accent-color:#1b7a4c}
 .need{border:2px solid #c0392b!important;background:#fff4f2}
 .chip.bd{background:#c0392b;color:#fff}
+.it.dn{background:#e9f7ef!important;border-color:#7cc49b!important}.it.dn .nmb span::after{content:' ✓';color:#0f6b4f;font-weight:900}.ib.dnb{font-weight:900}.ib.dnb.on{background:#0f6b4f;color:#fff;border-color:#0f6b4f}
 </style>
 </head>
 <body>
@@ -420,11 +421,13 @@ function drawRank(){
       <div class="nm"><b class="slotl">خانة شاغرة</b><small>اختر موظفًا لهذه الخانة، أو احذف الخانة ليصعد من تحتها</small></div>
       <div class="act"><button class="btn" data-pick="${x.pos-1}" style="min-height:36px;padding:4px 12px">اختيار موظف</button><button class="ib" data-del="${x.pos-1}" title="حذف الخانة" aria-label="حذف الخانة">✕</button></div></div>`;return}
     const e=x.e,cls=(x.g>=0?'g'+x.g+' ':'')+(x.msg.length?'err':(x.warn.length?'wrn':''))+(svPend(x)?' pend':'');
-    h+=`<div class="it ${cls}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
+    const dn=MODE==='admin'&&!!(S.done&&S.done[x.n]);
+    h+=`<div class="it ${cls}${dn?' dn':''}${HL===x.pos?' hl':''}" data-i="${x.pos-1}">
       <div class="pos">${x.pos}<small>${x.g>=0?GR[x.g]:'—'}</small>${x.g>=0?`<small class="gno c${x.g}">${x.pos-(x.g?cum[x.g-1]:0)}</small>`:''}</div>
       <div class="nm"><div class="nmrow"><button class="nmb" data-pick="${x.pos-1}" title="اختيار موظف لهذه الخانة"><span>${esc(x.n)}</span></button></div><small class="info">${e&&e.t?`<span class="tb" style="--tc:${tColor(e.t)}">${esc(e.t)}</span> `:''}${e?esc([e.d,e.s,e.m].filter(Boolean).join(' · ')):'—'}</small>${x.msg.map(m=>`<span class="msg">⚠ ${esc(m)}</span>`).join('')}${x.fit!=null?`<button class="fix" data-fix="${x.pos-1}" data-g="${x.fit}">انقله إلى ${GR[x.fit]}</button>`:''}${x.warn.map(m=>`<span class="msg w">⚠ ${esc(m)}</span>`).join('')}${(()=>{const a=alPend(x);if(!a)return'';return`<span class="msg svp">📝 المقيّم العام قيّمه: <b>${a.sg>=0?GR[a.sg]:'—'}</b> بدرجة <b>${a.v.toFixed(2)}</b><span class="bt"><button class="y" data-ala="${x.pos-1}">انقله</button><button class="k" data-alk="${x.pos-1}">اتركه كما هو</button></span></span>`})()}${(()=>{const d=svPend(x);if(!d)return'';return`<span class="msg svp">📝 المشرف قيّمه: <b>${d.sg>=0?GR[d.sg]:'—'}</b> بدرجة <b>${d.v.toFixed(2)}</b><span class="bt"><button class="y" data-sva="${x.pos-1}">انقله</button><button class="k" data-svk="${x.pos-1}">اتركه كما هو</button></span></span>`})()}</div>
       <div class="act"><input class="sc" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${x.sc??''}" data-sc="${x.pos-1}" aria-label="درجة ${esc(x.n)}">
       <select class="gsel ${x.g>=0?'c'+x.g:'cx'}" data-gs="${x.pos-1}" aria-label="تقدير ${esc(x.n)}">${x.g<0?'<option selected>خارج الخانات</option>':''}${GR.map((g,k)=>`<option value="${k}"${k===x.g?' selected':''}${sl.cnt[k]?'':' disabled'}>${g}</option>`).join('')}</select>
+      ${MODE!=='admin'?'':`<button class="ib dnb${dn?' on':''}" data-dn="${esc(x.n)}" title="${dn?'أُدخل في البرنامج الآخر — اضغط للإلغاء':'علّمه: أُدخل في البرنامج الآخر'}" aria-label="${dn?'إلغاء علامة الإدخال':'تعليم أنه أُدخل'}" aria-pressed="${dn}">${dn?'✓':'☐'}</button>`}
       <button class="ib" data-mv="${x.pos-1}" aria-label="خيارات">⋮</button></div></div>`});
   $('rlist').innerHTML=h||'<p class="note">لا نتائج.</p>';
   const un2=S.emps.filter((e,i)=>R.est[i].st==='غير مُدرج في الترتيب');
@@ -470,7 +473,8 @@ $('rlist').addEventListener('click',e=>{const a=e.target.closest('[data-sva],[da
 $('rlist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;
   if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';toast('اضغط ✕ مرة أخرى لحذف الخانة، وسيصعد من تحتها خانة واحدة');return}
   S.rank.splice(+d.dataset.del,1);save();render();toast('حُذفت الخانة الشاغرة')});
-$('rlist').addEventListener('click',e=>{const f=e.target.closest('[data-fix]');if(f){moveToGrade(+f.dataset.fix,+f.dataset.g);return}
+$('rlist').addEventListener('click',e=>{const dn=e.target.closest('[data-dn]');if(dn){const n=dn.dataset.dn;S.done=S.done||{};if(S.done[n])delete S.done[n];else S.done[n]=1;save();render();toast(S.done[n]?'✓ عُلّم أنه أُدخل':'أُلغيت العلامة');return}
+  const f=e.target.closest('[data-fix]');if(f){moveToGrade(+f.dataset.fix,+f.dataset.g);return}
   const pk=e.target.closest('[data-pick]');if(pk)openPick(+pk.dataset.pick)});
 let PK=null;
 function openPick(i){PK=i;$('pdt').textContent=`الخانة ${i+1} — ${S.rank[i].n||'شاغرة'}`;$('pq').value='';drawPick();$('pdlg').classList.add('on');setTimeout(()=>$('pq').focus(),50)}
