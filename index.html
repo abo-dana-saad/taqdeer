@@ -282,6 +282,11 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
     <label class="btn gh" style="display:inline-flex;align-items:center"><input type="file" accept=".xlsx" hidden class="impf">استيراد ملف الإكسل</label>
     <p class="note" id="finfo"></p>
   </div>
+  <div class="card" id="bkc">
+    <h2>النسخة الاحتياطية</h2>
+    <p class="note">نسخة كاملة من البرنامج في ملف واحد: الموظفون والترتيب والدرجات والنسب والخطط وتقييمات المشرفين والشهادات والسجلات واعتماداتها. احفظها عندك (خصوصًا في نهاية كل سنة)، وتقدر تستعيدها في أي وقت.</p>
+    <div class="row"><button class="btn" id="bkdl" type="button">💾 تنزيل نسخة كاملة</button><label class="btn gh" style="display:inline-flex;align-items:center"><input type="file" accept=".json,application/json" hidden id="bkin">↺ استعادة نسخة</label></div>
+  </div>
   <div class="card">
     <h2>تحديث ملف الإكسل من التطبيق</h2>
     <p class="note">اختر ملف الإكسل نفسه (أحدث نسخة لديك)، وستُنزَّل نسخة محدّثة بتعديلات التطبيق: الموظفين والترتيب والدرجات والنسب والخطط والقوائم. وتبقى أرقام الهوية والمعادلات والحماية كما هي في الملف.</p>
@@ -389,12 +394,17 @@ function compute(){
 /* ---------- rendering ---------- */
 let R=null,PAGE='rank',HL=null;
 function opts(sel,arr,all,cur){sel.innerHTML=(all?`<option value="">${all}</option>`:'')+arr.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');if(cur!=null&&!arr.includes(cur)&&!all)sel.value=arr[0]||''}
+document.addEventListener('click',async e=>{if(e.target.id!=='bkdl'||MODE!=='admin'||!S)return;const st=JSON.parse(JSON.stringify(S));const blob=new Blob([JSON.stringify({app:'taqdeer',ver:1,saved:new Date().toISOString(),yr:crtCfg().yr,state:st})],{type:'application/json'});await dlBlob(blob,`نسخة التقييم ${safeN(crtCfg().yr)} - ${new Date().toISOString().slice(0,10)}.json`);toast('نُزّلت النسخة ✓ احفظها في مكان آمن')});
+document.addEventListener('change',async e=>{if(e.target.id!=='bkin'||MODE!=='admin')return;const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){toast('الملف غير صالح');return}
+  if(!d||d.app!=='taqdeer'||!d.state||!Array.isArray(d.state.emps)){toast('هذا ليس ملف نسخة من برنامج التقييم');return}
+  if(!confirm(`استعادة نسخة ${d.yr||''} (${String(d.saved||'').slice(0,10)})؟\nسيحل محل كل البيانات الحالية في البرنامج. يُنصح بتنزيل نسخة من الوضع الحالي أولًا.`))return;
+  const rv=S?S.rv:0;S=d.state;S.rv=rv;save();clearTimeout(SY.t);await push();render();toast('استُعيدت النسخة ✓',4000)});
 function render(){
   if(MODE==='cs'){renderCs();return}
   if(MODE==='sv'){renderSv();return}
   const has=!!S;$('nodata').hidden=has;if(!has&&MODE==='admin'){$('nodata').querySelector('h2').textContent=SY.ready?'ابدأ باستيراد ملف الإكسل':'جارٍ تحميل البيانات من حسابك…'}document.querySelectorAll('.page').forEach(p=>p.hidden=!has||p.id!=='p-'+PAGE);
   $('tabs').style.display=has?'':'none';if(!has)return;
-  R=compute();$('sub').textContent=`${S.emps.length} موظف · ${S.rank.filter(r=>r.n).length} في الترتيب · ${MODE==='admin'?'محفوظ في حسابك':'محفوظ في هذا الجهاز'}`;
+  R=compute();$('sub').textContent=`تقييم ${crtCfg().yr} · ${S.emps.length} موظف · ${S.rank.filter(r=>r.n).length} في الترتيب · ${MODE==='admin'?'محفوظ في حسابك':'محفوظ في هذا الجهاز'}`;
   ({rank:drawRank,dash:drawDash,emps:drawEmps,lists:drawLists,file:drawFile,sup:drawSup,crt:drawCrt})[PAGE]();
 }
 function fillFilters(){
@@ -848,7 +858,7 @@ function evPrint(L,title,sub){L=L.map(x=>({...x,g:x.sc===''||x.sc==null?-2:x.g})
   const fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(fr);const d=fr.contentWindow.document;d.open();d.write(html);d.close();setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('تعذّرت الطباعة')}setTimeout(()=>fr.remove(),60000)},400)}
 document.addEventListener('click',e=>{if(e.target.id!=='evpdf')return;
   if(MODE==='sv'){const L=SVS.al?alLay().E.map(x=>({pos:x.k,n:x.e.n,d:x.e.d,sc:x.e.sc,g:x.sg>=0&&x.e.sc!==''&&x.e.sc!=null?x.sg:-1})):SVS.emps.filter(e=>!e.out).map((e,k)=>({pos:k+1,n:e.n,d:e.d,sc:e.sc,g:gOfScore(e.sc)})).sort((a,b)=>(a.g<0?9:a.g)-(b.g<0?9:b.g)||(b.sc||0)-(a.sc||0));evPrint(L,'تقييم '+SVS.m,'توزيع تقديرات الموظفين');return}
-  if(MODE==='admin'){const C=compute();const L0=C.rows.filter(x=>!x.empty).map(x=>({pos:x.pos,n:x.n,d:x.e?x.e.d:'',sc:x.sc,g:x.g,dn:!!(S.done&&S.done[x.n])})),L=[];{let i=0;while(i<L0.length){let j=i;while(j<L0.length&&L0[j].g===L0[i].g)j++;const G=L0.slice(i,j);L.push(...G.filter(x=>x.dn),...G.filter(x=>!x.dn));i=j}}evPrint(L,'توزيع تقديرات الموظفين','تقييم الإدارة')}});
+  if(MODE==='admin'){const C=compute();const L0=C.rows.filter(x=>!x.empty).map(x=>({pos:x.pos,n:x.n,d:x.e?x.e.d:'',sc:x.sc,g:x.g,dn:!!(S.done&&S.done[x.n])})),L=[];{let i=0;while(i<L0.length){let j=i;while(j<L0.length&&L0[j].g===L0[i].g)j++;const G=L0.slice(i,j);L.push(...G.filter(x=>x.dn),...G.filter(x=>!x.dn));i=j}}evPrint(L,'توزيع تقديرات الموظفين '+crtCfg().yr,'تقييم الإدارة')}});
 function renderSv(){renderSv0();if(SVS.m&&!SVS.err){$('svb').insertAdjacentHTML('beforeend',recCard())}}
 function renderSv0(){$('nodata').hidden=true;$('tabs').style.display='none';$('shr').hidden=true;document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-sv');
   const b=$('svb');
