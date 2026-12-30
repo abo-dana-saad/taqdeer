@@ -356,9 +356,11 @@ const toNum=v=>{v=String(v??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨
 
 /* ---------- calculations (mirror the workbook) ---------- */
 function slots(){
-  const N=S.emps.length,p=S.pct,raw=p.map(x=>+(N*x).toFixed(6)),fl=raw.map(Math.floor),rem=raw.map((x,i)=>x-fl[i]-(i+1)*1e-6);
-  const left=N-fl.reduce((a,b)=>a+b,0);
-  const cnt=fl.map((f,i)=>N<=0?0:f+((1+rem.filter(r=>r>rem[i]).length)<=left?1:0));
+  const N=S.emps.length,FX=(S.fix||[]).map(v=>v==null||v===''?null:Math.max(0,Math.round(+v))),isF=i=>FX[i]!=null;
+  const nF=Math.max(0,N-GR.reduce((t,g,i)=>t+(isF(i)?FX[i]:0),0)),pS=S.pct.reduce((t,x,i)=>t+(isF(i)?0:x),0)||1;
+  const p=S.pct.map((x,i)=>isF(i)?0:x/pS*(N?nF/N:0)),raw=p.map(x=>+(N*x).toFixed(6)),fl=raw.map(Math.floor),rem=raw.map((x,i)=>isF(i)?-9:x-fl[i]-(i+1)*1e-6);
+  const left=nF-fl.reduce((a,b)=>a+b,0);
+  const cnt=fl.map((f,i)=>N<=0?0:isF(i)?FX[i]:f+((1+rem.filter(r=>r>rem[i]).length)<=left?1:0));
   const cum=[];cnt.reduce((a,b,i)=>(cum[i]=a+b),0);return{cnt,cum,N};
 }
 const gradeAt=(pos,cum)=>{if(pos>cum[4])return -1;let g=0;while(pos>cum[g])g++;return g};
@@ -525,7 +527,7 @@ $('unr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 function drawDash(){
   const{sl,plan,act,C,est}=R,cum=sl.cum,sumP=S.pct.reduce((a,b)=>a+b,0);
-  $('pctb').innerHTML=GR.map((g,i)=>`<tr><td><span class="chip c${i}">${g}</span></td><td><input class="pl" style="width:76px" type="number" step="1" min="0" max="100" value="${+(S.pct[i]*100).toFixed(2)}" data-pct="${i}"></td><td><b>${sl.cnt[i]}</b></td><td>${sl.cnt[i]?(cum[i]-sl.cnt[i]+1)+' إلى '+cum[i]:'لا خانات'}</td></tr>`).join('')+
+  $('pctb').innerHTML=GR.map((g,i)=>`<tr><td><span class="chip c${i}">${g}</span></td><td><input class="pl" style="width:76px" type="number" step="1" min="0" max="100" value="${+(S.pct[i]*100).toFixed(2)}" data-pct="${i}"></td><td><input class="pl" style="width:64px;${(S.fix||[])[i]!=null?'border-color:#0f6b4f;font-weight:900;background:#eaf6f0':''}" type="number" step="1" min="0" value="${sl.cnt[i]}" data-fx="${i}" title="اكتب عددًا لتثبيته، أو امسحه ليُحسب من النسبة">${(S.fix||[])[i]!=null?'<small class="ok" style="display:block">📌 مثبّت</small>':''}</td><td>${sl.cnt[i]?(cum[i]-sl.cnt[i]+1)+' إلى '+cum[i]:'لا خانات'}</td></tr>`).join('')+
     `<tr><td><b>المجموع</b></td><td><b class="${Math.round(sumP*1e4)===1e4?'ok':'bad'}">${+(sumP*100).toFixed(2)}%</b></td><td><b>${cum[4]}</b></td><td></td></tr>`;
   $('pctn').innerHTML=Math.round(sumP*1e4)===1e4?'<span class="ok">✓ مجموع النسب 100%</span>':'<span class="bad">⚠ مجموع النسب يجب أن يكون 100%</span>';
   let allOk=true;
@@ -539,7 +541,8 @@ function drawDash(){
   $('dchk').innerHTML=(allOk?'<span class="ok">✓ كل الإدارات سليمة</span>':'<span class="bad">⚠ إدارات تحتاج مراجعة</span>')+' · '+(diff.every(x=>x===0)?'<span class="ok">✓ مجموع خطط الإدارات مطابق لعدد الخانات</span>':`<span class="bad">⚠ الفرق بين الخطة والخانات: ${diff.map((x,g)=>x?GR[g]+' '+(x>0?'+':'')+x:'').filter(Boolean).join('، ')}</span>`);
   $('mtb').innerHTML=S.managers.map(m=>{const c=[0,0,0,0,0];let n=0;R.rows.forEach(x=>{if(x.e?.m===m){n++;if(x.g>=0)c[x.g]++}});return`<tr><td class="l">${esc(m)}</td><td><b>${n}</b></td>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`}).join('');
 }
-$('pctb').addEventListener('change',e=>{const i=e.target.dataset.pct;if(i==null)return;const v=+e.target.value;if(!(v>=0&&v<=100)){toast('النسبة بين 0 و 100');render();return}S.pct[+i]=+(v/100).toFixed(4);save();render()});
+$('pctb').addEventListener('change',e=>{const fx=e.target.dataset.fx;if(fx!=null){const v=e.target.value.trim();S.fix=S.fix||[null,null,null,null,null];if(v===''){S.fix[+fx]=null;toast('يُحسب العدد من النسبة')}else{const n=Math.round(+v);if(!(n>=0&&n<=S.emps.length)){toast('عدد غير صحيح');render();return}S.fix[+fx]=n;toast(`📌 ثُبّت «${GR[+fx]}» على ${n} — امسح الرقم لإلغاء التثبيت`,5000)}save();render();return}
+  const i=e.target.dataset.pct;if(i==null)return;const v=+e.target.value;if(!(v>=0&&v<=100)){toast('النسبة بين 0 و 100');render();return}S.pct[+i]=+(v/100).toFixed(4);save();render()});
 $('dtb').addEventListener('change',e=>{const d=e.target.dataset.pd,g=e.target.dataset.pg;if(d==null)return;const v=e.target.value.trim();
   S.plan[+d]=S.plan[+d]||[null,null,null];S.plan[+d][+g]=v===''?null:Math.max(0,Math.round(+v));
   if(S.plan[+d][+g]===R.plan[+d].auto[+g]&&v!=='')S.plan[+d][+g]=null;save();render()});
