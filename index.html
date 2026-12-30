@@ -356,7 +356,7 @@ const toNum=v=>{v=String(v??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨
 
 /* ---------- calculations (mirror the workbook) ---------- */
 function slots(){
-  const N=S.emps.length,FX=(S.fix||[]).map(v=>v==null||v===''?null:Math.max(0,Math.round(+v))),isF=i=>FX[i]!=null;
+  const RN=new Set((S.rank||[]).filter(r=>r&&r.n).map(r=>r.n)),NI=S.emps.filter(e=>RN.has(e.n)).length,N=NI||S.emps.length,FX=(S.fix||[]).map(v=>v==null||v===''?null:Math.max(0,Math.round(+v))),isF=i=>FX[i]!=null;
   const nF=Math.max(0,N-GR.reduce((t,g,i)=>t+(isF(i)?FX[i]:0),0)),pS=S.pct.reduce((t,x,i)=>t+(isF(i)?0:x),0)||1;
   const anyF=FX.some(v=>v!=null),p=S.pct.map((x,i)=>isF(i)?0:anyF?x/pS*(N?nF/N:0):x),raw=p.map(x=>+(N*x).toFixed(6)),fl=raw.map(Math.floor),rem=raw.map((x,i)=>isF(i)?-9:x-fl[i]-(i+1)*1e-6);
   const left=nF-fl.reduce((a,b)=>a+b,0);
