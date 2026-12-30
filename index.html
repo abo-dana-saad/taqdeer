@@ -187,7 +187,7 @@ td .pl.man{background:var(--warnbg);border-color:#e7c46a}
 .cck{display:inline-flex;align-items:center;margin-inline-end:6px;vertical-align:middle}.cck input{width:22px;height:22px;accent-color:#1b7a4c}
 .need{border:2px solid #c0392b!important;background:#fff4f2}
 .chip.bd{background:#c0392b;color:#fff}
-.it.dn{opacity:.55}.it.dn:hover,.it.dn:focus-within{opacity:1}.it.dn .nmb span::after{content:' ✓';color:#0f6b4f;font-weight:900}.ib.dnb{font-weight:900}.ib.dnb.on{background:#0f6b4f;color:#fff;border-color:#0f6b4f}
+.it.dn{opacity:.55}.it.dn:hover,.it.dn:focus-within{opacity:1}.it.dn .nm>b::after,.it.dn .nmb span::after{content:' ✓';color:#0f6b4f;font-weight:900}.ib.dnb{font-weight:900}.ib.dnb.on{background:#0f6b4f;color:#fff;border-color:#0f6b4f}
 </style>
 </head>
 <body>
@@ -838,9 +838,9 @@ function alLay(){const E=SVS.emps.map((e,i)=>({e,i})).filter(x=>!x.e.out),cnt=[0
   const has=x=>x.e.sc!==''&&x.e.sc!=null;E.sort((a,b)=>has(a)&&has(b)?(b.e.sc-a.e.sc)||((+a.e.pos||9e5)-(+b.e.pos||9e5)):has(a)?-1:has(b)?1:(+a.e.pos||9e5)-(+b.e.pos||9e5));
   const cum=[];cnt.reduce((t,c,k)=>(cum[k]=t+c),0);E.forEach((x,k)=>{let g=0;while(g<5&&k+1>cum[g])g++;x.g=has(x)&&g<5?g:-1;x.sg=g<5?g:-1;x.k=k+1;const R0=SVS.ranges;if(has(x)&&x.sg>=0){const from=+R0.from[x.sg],to=x.sg===0?+R0.max:r2(R0.from[x.sg-1]-0.01);x.bad=x.e.sc<from||x.e.sc>to?{from,to}:null}});return{E,cnt,cum}}
 const alBad=()=>SVS.al?alLay().E.filter(x=>x.bad).length:0;
-function alList(){const{E,cnt,cum}=alLay(),R0=SVS.ranges;let h='',lg=null,gc=0;
-  E.forEach(x=>{const e=x.e,i=x.i,st=SVS.st[e.n]||'';if(x.sg!==lg){lg=x.sg;gc=0;const from=x.sg>=0?+R0.from[x.sg]:0,to=x.sg===0?+R0.max:x.sg>0?r2(R0.from[x.sg-1]-0.01):0;h+=`<div class="band"><span class="chip ${x.sg>=0?'c'+x.sg:'cx'}">${x.sg>=0?GR[x.sg]:'خارج الخانات'}</span>${x.sg>=0?`<small>${cnt[x.sg]} خانة · الدرجة من ${from.toFixed(2)} إلى ${to.toFixed(2)}</small>`:''}</div>`}gc++;
-    h+=`<div class="it${x.sg>=0?' g'+x.sg:''}${x.bad?' wrn':''}"><div class="pos">${x.k}<small>${x.sg>=0?GR[x.sg]:'—'}</small>${x.sg>=0?`<small class="gno c${x.sg}">${gc}</small>`:''}</div>
+function alList(){const{E:E0,cnt,cum}=alLay(),R0=SVS.ranges;let h='',lg=null,gc=0;const E=[],DC={};{let i=0;while(i<E0.length){let j=i;while(j<E0.length&&E0[j].sg===E0[i].sg)j++;const G=E0.slice(i,j);E.push(...G.filter(x=>x.e.dn),...G.filter(x=>!x.e.dn));DC[E0[i].sg]=G.filter(x=>x.e.dn).length;i=j}}
+  E.forEach(x=>{const e=x.e,i=x.i,st=SVS.st[e.n]||'';if(x.sg!==lg){lg=x.sg;gc=0;const from=x.sg>=0?+R0.from[x.sg]:0,to=x.sg===0?+R0.max:x.sg>0?r2(R0.from[x.sg-1]-0.01):0;h+=`<div class="band"><span class="chip ${x.sg>=0?'c'+x.sg:'cx'}">${x.sg>=0?GR[x.sg]:'خارج الخانات'}</span>${x.sg>=0?`<small>${cnt[x.sg]} خانة · الدرجة من ${from.toFixed(2)} إلى ${to.toFixed(2)}</small>`:''}${DC[x.sg]?`<small style="color:#0f6b4f;font-weight:800">✓ أُدخل ${DC[x.sg]} من ${E0.filter(y=>y.sg===x.sg).length}</small>`:''}</div>`}gc++;
+    h+=`<div class="it${x.sg>=0?' g'+x.sg:''}${x.bad?' wrn':''}${e.dn?' dn':''}"><div class="pos">${x.k}<small>${x.sg>=0?GR[x.sg]:'—'}</small>${x.sg>=0?`<small class="gno c${x.sg}">${gc}</small>`:''}</div>
       <div class="nm"><b>${esc(e.n)}</b><small class="info">${esc([e.d,e.s,e.t].filter(Boolean).join(' · '))}</small>${x.bad?`<span class="msg w">⚠ الدرجة ${(+e.sc).toFixed(2)} لا تناسب ${GR[x.sg]} (من ${x.bad.from.toFixed(2)} إلى ${x.bad.to.toFixed(2)})</span>`:''}
       <small style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px"><span class="chip ${e.my&&e.my[1]?'c'+GR.indexOf(e.my[1]):'cn'}">تقييم الإدارة: ${e.my&&e.my[1]?esc(e.my[1])+(e.my[0]!==''?' ('+(+e.my[0]).toFixed(2)+')':''):'—'}</span><span class="chip cn">رأي المشرف: ${e.sup!==''&&e.sup!=null?(+e.sup).toFixed(2):'—'}</span></small>
       ${SVS.show&&e.fin&&e.fin[1]?`<small style="color:var(--pri);font-weight:700">النتيجة النهائية: ${esc(e.fin[1])}</small>`:''}<small>${st==='s'?'جارٍ الحفظ…':st==='ok'?'<span class="ok">✓ محفوظ</span>':st==='x'?'<span class="bad">⚠ لم تُحفظ، أعد كتابتها</span>':''}</small></div>
