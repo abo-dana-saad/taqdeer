@@ -461,9 +461,12 @@ function moveToGrade(i,g,sc){const{cnt,cum}=R.sl;if(!cnt[g])return false;const s
   if(t<0){toast(`لا توجد خانة شاغرة في «${GR[g]}». أخرج موظفًا منها أولًا، أو اضغط على اسم موظف فيها لتبديلهما`,7000);render();return false}
   while(S.rank.length<=t)S.rank.push({n:'',s:''});
   const me=S.rank[i],Q=rngOf(g);if(sc!=null)me.s=sc;
-  if(me.s===''||me.s==null||me.s<Q.from||me.s>Q.to)me.s=Q.to;
-  S.rank[t]=me;S.rank[i]={n:'',s:''};HL=t+1;save();render();
-  toast(`نُقل ${me.n} إلى «${GR[g]}» في الخانة ${t+1} بدرجة ${(+me.s).toFixed(2)}، وأصبحت خانته السابقة (${i+1}) شاغرة`,6500);return true}
+  if(me.s===''||me.s==null)me.s=Q.to;else if(+me.s>Q.to)me.s=Q.to;else if(+me.s<Q.from)me.s=Q.from;
+  S.rank[t]=me;S.rank[i]={n:'',s:''};
+  const og=cum.findIndex(c=>i<c),srt=(a0,b0)=>{const A=S.rank.slice(a0,b0+1),F=A.filter(r=>r&&r.n).map((r,k)=>[r,k]).sort((x,y)=>((+y[0].s||0)-(+x[0].s||0))||x[1]-y[1]).map(z=>z[0]),V=A.filter(r=>!r||!r.n);F.concat(V).forEach((r,k)=>S.rank[a0+k]=r||{n:'',s:''})};
+  srt(st,en);if(og>=0&&og!==g)srt(og?cum[og-1]:0,cum[og]-1);
+  const np=S.rank.indexOf(me);HL=np+1;save();render();
+  toast(`نُقل ${me.n} إلى «${GR[g]}» في مكانه حسب درجته (${(+me.s).toFixed(2)}) — الخانة ${np+1}`,6500);return true}
 $('rlist').addEventListener('change',e=>{if(e.target.dataset.gs!=null){moveToGrade(+e.target.dataset.gs,+e.target.value);return}});
 $('rstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='svonly'){SVONLY=!SVONLY;drawRank();return}
